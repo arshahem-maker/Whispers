@@ -1,5 +1,34 @@
 # Whispers verification results
 
+## Public fictional intake and production routes — 29 November 2026
+
+- PR #33 (`1ff1f4d`) routes the connected production homepage and partner page
+  to the isolated fictional demo and closes production `/report`. PR #34
+  (`f609d45`) corrects the persistent banner to say that the public demo is
+  fictional-only while real reporting is closed. Both PRs passed the complete
+  GitHub Verify workflow: [run 46243720348](https://github.com/arshahem-maker/Whispers/actions/runs/46243720348),
+  [run 46243742418](https://github.com/arshahem-maker/Whispers/actions/runs/46243742418),
+  [run 46244135675](https://github.com/arshahem-maker/Whispers/actions/runs/46244135675),
+  and [run 46244152391](https://github.com/arshahem-maker/Whispers/actions/runs/46244152391).
+- Production Worker version `4ace4004-fce8-4f7a-aea0-d21124d95a94` is live at
+  `https://whispers-neon-pilot.whispers-by-arsh.workers.dev`. `/`, `/report`,
+  and `/partners` returned HTTP 200. Browser verification confirmed the
+  public banner, homepage demo link, and closed `/report` page; no connected
+  report form appears. The unauthenticated reviewer API still returns HTTP 401.
+- The owner-demo Preview was refreshed at
+  `https://owner-demo-whispers-neon-pilot.whispers-by-arsh.workers.dev`. A
+  wholly invented browser-only submission saved, displayed its private code,
+  and opened the matching demo receipt. Its Neon reviewer endpoint returns
+  HTTP 404. The temporary test tab was closed; the submission was not sent to
+  Neon or retained on the server.
+- Local checks passed: typecheck, lint, 40 tests, production and demo builds,
+  Bun 1.4.5 audit (no vulnerabilities across 591 packages), and the three
+  disposable PostgreSQL migration, access-control, and import-rehearsal
+  scripts. No production or staging report was created or changed.
+- Public report intake remains disabled. The fictional demo is openly
+  reachable and marked `noindex`, which does not restrict access. Do not
+  invite real submissions or describe it as an operational response service.
+
 ## Production app deployment and retention schedule — 28 November 2026
 
 - Production migrations 0012 and 0013 were applied transactionally to the
