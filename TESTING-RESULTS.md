@@ -28,6 +28,10 @@
 - Public report intake remains disabled. The fictional demo is openly
   reachable and marked `noindex`, which does not restrict access. Do not
   invite real submissions or describe it as an operational response service.
+- PR #36 synchronized `staging/neon` to the same tree as `main`; both checks
+  passed ([run 46244678943](https://github.com/arshahem-maker/Whispers/actions/runs/46244678943),
+  [run 46244693222](https://github.com/arshahem-maker/Whispers/actions/runs/46244693222)).
+  A direct tree comparison after merge showed no differences.
 
 ## Production app deployment and retention schedule — 28 November 2026
 
