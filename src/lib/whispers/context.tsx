@@ -3,6 +3,7 @@ import { WhispersStore } from "./store";
 import type { Category, Impact, KnowledgeBasis, TimeBucket } from "./types";
 import { emptyDraft } from "./draft";
 import { WhispersContext } from "./whispers-context";
+import { PUBLIC_PRODUCTION_DEMO_ONLY } from "./public-demo";
 
 // Connected deployments open on the connected reporting path. Browser-local
 // sample reporting is reserved for local development and the explicit demo build.
@@ -10,6 +11,7 @@ export const CONNECTED_BACKEND = import.meta.env["VITE_WHISPERS_REVIEWER_BACKEND
 export const DEMO_MODE = !CONNECTED_BACKEND;
 export const DEMO_CONTROLS_ENABLED = !CONNECTED_BACKEND;
 export const DEMO_ONLY_BUILD = import.meta.env["VITE_WHISPERS_DEMO_ONLY"] === "true";
+export { PUBLIC_PRODUCTION_DEMO_ONLY };
 
 export interface ProcessedPhoto {
   id: string;
