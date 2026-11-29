@@ -3,7 +3,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { FileText, Newspaper, LifeBuoy, LogOut } from "lucide-react";
 import type { ReactNode } from "react";
 import { Wordmark } from "./Brand";
-import { CONNECTED_BACKEND, DEMO_MODE } from "@/lib/whispers/context";
+import { CONNECTED_BACKEND, DEMO_MODE, PUBLIC_PRODUCTION_DEMO_ONLY } from "@/lib/whispers/context";
 import { t } from "@/lib/whispers/i18n";
 import { LanguageButton } from "./LanguagePicker";
 import { useLeave } from "./use-leave";
@@ -31,14 +31,13 @@ export function CitizenShell({ children, sensitive = false, hideNav = false }: {
             )}
           </div>
         </div>
-        {path !== "/pilot" && CONNECTED_BACKEND && (
+        {path !== "/pilot" && (CONNECTED_BACKEND || DEMO_MODE) && (
           <div className="bg-warning/15 text-warning text-sm text-center py-1.5 px-4">
-            {tr("Connected reporting pilot — current access and accepted information are shown before sending.")}
-          </div>
-        )}
-        {DEMO_MODE && path !== "/pilot" && (
-          <div className="bg-warning/15 text-warning text-sm text-center py-1.5 px-4">
-            {CONNECTED_BACKEND ? tr("Connected pilot — follow the intake and privacy notice shown before sending.") : t("demo.banner")}
+            {PUBLIC_PRODUCTION_DEMO_ONLY
+              ? tr("Public fictional demo — real reporting is closed.")
+              : CONNECTED_BACKEND
+                ? tr("Connected reporting pilot — current access and accepted information are shown before sending.")
+                : t("demo.banner")}
           </div>
         )}
       </header>
