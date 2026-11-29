@@ -7,7 +7,21 @@ gate remains closed: it is not anonymous public intake, is not continuously
 monitored, and does not promise a response. The separate owner-demo build is
 fictional and browser-only. Neither mode is an emergency service.
 
-## Current release status — 26 November 2026
+## Current release status — 29 November 2026
+
+- The production homepage and partner page route public visitors to a separate
+  fictional-only browser demo at
+  <https://owner-demo-whispers-neon-pilot.whispers-by-arsh.workers.dev>.
+  Production `/report` explicitly says public reporting is closed; the
+  connected pilot remains on its invited-account path. No public form sends
+  reports to Neon. Demo submissions stay in browser memory and clear when the
+  tab is refreshed or closed. Production intake controls and stored data were
+  not changed.
+- Production source is `main` merge commit `f609d45` (PRs #33 and #34). Cloudflare
+  Worker version `4ace4004-fce8-4f7a-aea0-d21124d95a94` is live at
+  <https://whispers-neon-pilot.whispers-by-arsh.workers.dev>. Both the
+  production site and owner-demo Preview are publicly reachable; `noindex` is
+  not access control.
 
 - `main` and `staging/neon` are synced at merge commit `791c626`. PR #20 removed
   the legacy Supabase/Lovable application runtime and direct dependencies;
