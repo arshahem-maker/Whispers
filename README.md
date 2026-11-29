@@ -17,8 +17,10 @@ fictional and browser-only. Neither mode is an emergency service.
   reports to Neon. Demo submissions stay in browser memory and clear when the
   tab is refreshed or closed. Production intake controls and stored data were
   not changed.
-- Production source is `main` merge commit `f609d45` (PRs #33 and #34). Cloudflare
-  Worker version `4ace4004-fce8-4f7a-aea0-d21124d95a94` is live at
+- Production app code is `main` merge commit `f609d45` (PRs #33 and #34). The
+  later docs-only PR #35 and source-sync PR #36 leave `main` (`551d3f7`) and
+  `staging/neon` (`0e60b62`) with identical trees. Cloudflare Worker version
+  `4ace4004-fce8-4f7a-aea0-d21124d95a94` is live at
   <https://whispers-neon-pilot.whispers-by-arsh.workers.dev>. Both the
   production site and owner-demo Preview are publicly reachable; `noindex` is
   not access control.
