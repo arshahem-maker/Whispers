@@ -11,7 +11,7 @@ const en = {
   "nav.main": "Main",
   "header.leave": "Leave",
   "header.language": "Language",
-  "demo.banner": "Demo — use fictional information.",
+  "demo.banner": "Browser-only demonstration.",
   "home.title": "Explore the Whispers demo.",
   "home.lede": "Try a fictional reporting demo. Nothing reaches a live humanitarian response team.",
   "home.make": "Try the fictional demo",
