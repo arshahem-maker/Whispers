@@ -7,7 +7,46 @@ gate remains closed: it is not anonymous public intake, is not continuously
 monitored, and does not promise a response. The separate owner-demo build is
 fictional and browser-only. Neither mode is an emergency service.
 
-## Current release status — 29 November 2026
+## Live status — 30 November 2026
+
+- Production is at <https://whispers-neon-pilot.whispers-by-arsh.workers.dev>.
+  Its public home and partner pages lead to the separate fictional browser demo;
+  `/report` states that public reporting is not open. `/pilot` is the connected
+  account sign-in page. Public visitors cannot use it to submit reports.
+- The public demo is at
+  <https://owner-demo-whispers-neon-pilot.whispers-by-arsh.workers.dev>.
+  It has no Neon binding, keeps synthetic reports in the current browser tab,
+  and clears them when the tab is refreshed or closed. Its banner now says
+  “Browser-only demonstration.”
+- Staging is at
+  <https://staging-neon-whispers-neon-pilot.whispers-by-arsh.workers.dev>.
+  The Preview is intentionally public by URL; the connected reviewer workspace
+  still requires an invited Google account. Staging and production are different
+  Workers/configurations. Do not use staging as the public demo link.
+- Production Worker version is
+  `d9a8c951-f212-467f-972d-914aba23acc6`; the latest public demo Preview
+  deployment URL is
+  <https://5d4b1603-whispers-neon-pilot.whispers-by-arsh.workers.dev>; the
+  refreshed staging Preview URL is
+  <https://9dbad8bc-whispers-neon-pilot.whispers-by-arsh.workers.dev>.
+- Application copy is merged through PR #39, then synced to staging through
+  PR #40; the application file trees match. Both PRs' required checks passed.
+  This progress-document update is documentation-only. The 30 November
+  copy/deployment refresh did not submit or alter a report and did not modify
+  database records or intake flags.
+- Public **fictional demo intake** is open. Real anonymous/public reporting is
+  closed. Neither production nor staging is an emergency response service;
+  nobody is committed to monitor public reports or dispatch help.
+- This release uses a direct public `workers.dev` URL and is marked `noindex`.
+  Search indexing and a custom domain are not being pursued now. The staging
+  Preview is public as explicitly accepted for the current demonstration.
+
+See [`progress.md`](progress.md) for a detailed account of the architecture,
+work history, validation, operational boundary, and deferred items. Older
+release snapshots later in this README are historical and are not the current
+deployment record.
+
+## Historical release notes — 29 November 2026 (superseded by the live status above)
 
 - The production homepage and partner page route public visitors to a separate
   fictional-only browser demo at
