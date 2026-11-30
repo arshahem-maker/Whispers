@@ -1,5 +1,44 @@
 # Whispers verification results
 
+## Copy refresh and live deployment — 30 November 2026
+
+- Production's previously deployed `/pilot` page was behind the current GitHub
+  copy. Deploying current `main` corrected the browser title to “Connected pilot
+  — Whispers”, the page heading to “Connected Whispers pilot”, and removed the
+  demo-only banner from that connected route. The workspace still shows Google
+  sign-in and explains invited-account access.
+- PR #39 replaces the browser-demo banner “Demo — use fictional information.”
+  with “Browser-only demonstration.” The demo's full-page guidance still tells
+  visitors to use fictional information and explains that the demo does not
+  connect to Neon. PR #40 synchronizes the same source tree to `staging/neon`.
+  Both PRs passed both required GitHub checks.
+- Production Worker version
+  `d9a8c951-f212-467f-972d-914aba23acc6` is live at
+  <https://whispers-neon-pilot.whispers-by-arsh.workers.dev>. The owner-demo
+  Preview's unique deployment URL is
+  <https://5d4b1603-whispers-neon-pilot.whispers-by-arsh.workers.dev>; the
+  staging Preview's unique deployment URL is
+  <https://9dbad8bc-whispers-neon-pilot.whispers-by-arsh.workers.dev>.
+- Browser inspection confirmed production `/pilot`, `/report`, `/`, `/partners`,
+  owner-demo `/`, and staging `/pilot`. Read-only HTTP checks returned 200 for
+  production `/`, `/report`, `/partners`, owner-demo `/`, and staging `/`.
+  The unauthenticated production reviewer API returned 401.
+- Local typecheck, lint, interface-catalog JSON parsing, and `git diff --check`
+  passed. Builds and Cloudflare deployments for production, demo, and staging
+  completed. No local test suite was run for this wording-only change; the
+  required CI checks passed for both PRs.
+- The user explicitly accepted the public staging Preview URL for now. No
+  Cloudflare Access, domain, indexing, intake, auth, secret, or Neon data setting
+  was changed in this task. No sign-in or report submission was performed.
+- Public fictional demo intake remains open; anonymous/public real-report
+  intake remains closed. Production `/report` renders a closed notice rather
+  than a form. The site does not represent itself as an emergency response
+  service, and the public demonstration does not send reports to a live team.
+- GitHub `main` is merge commit `49ac5d8`; `staging/neon` is `a75cd99`. Their
+  trees are identical and there are no open pull requests or issues. See
+  [`progress.md`](progress.md) for the current deployment matrix, architecture,
+  extensive project history, and deferred items.
+
 ## Public fictional intake and production routes — 29 November 2026
 
 - PR #33 (`1ff1f4d`) routes the connected production homepage and partner page

@@ -1,0 +1,280 @@
+# Whispers project progress and current-state record
+
+**Last reviewed:** 30 November 2026  
+**Repository:** [`arshahem-maker/Whispers`](https://github.com/arshahem-maker/Whispers)  
+**Purpose:** One detailed, dated account of the maintained source, deployed experiences, work completed, evidence, known limits, and deliberately deferred work.  
+**Source of truth:** The GitHub repository and the deployment records listed below. Old dated paragraphs in other documents are historical snapshots; when they conflict with this file's current-state section, use the newer snapshot and verify the live deployment before acting.
+
+## 1. Executive summary
+
+Whispers currently has three distinct hosted experiences. The public production site presents a public, fictional-only browser demonstration. A separate public owner-demo worker executes the simulated report workflow entirely in the browser. A connected pilot page exposes Google sign-in for invited accounts. None of these is an emergency response service, and the production site does not accept anonymous public reports.
+
+Public fictional submissions are available for demonstrations. They remain in the browser tab, do not enter Neon, and are removed when that tab is refreshed or closed. The connected pilot is separate. A restricted staging configuration has been documented as allowing a single authorized account to use a private partner-demo path; that path is not open to the public, is not continuously monitored, and has no response commitment. Production's public `/report` route is closed by the production build guard.
+
+The public Preview URL is intentionally reachable by anyone with its address, as the project owner has explicitly accepted for demonstration. Search indexing and a custom domain are deferred. A public link is not the same as public reporting access: the pilot still requires an invited account, and the public report route stays closed.
+
+The latest copy update removed the stale `/pilot` heading “Connected fictional pilot” from the live build by deploying the current GitHub source. The browser-only banner “Demo — use fictional information.” was replaced in source and across the public demo with “Browser-only demonstration.” The surrounding warnings remain. The project owner did not sign in or submit any report during the 30 November copy and deployment work; no Neon data or intake flags were changed.
+
+## 2. Current repository and deployments
+
+### 2.1 GitHub state
+
+| Item | Current value |
+| --- | --- |
+| `main` | `49ac5d81d5b73f53e37d50694f0081a17e1e0330` — application source merge PR #39, before this documentation-only update |
+| `staging/neon` | `a75cd99f7aab1d2a1f9cb265495d156d7c8d5987` — source sync PR #40, same application tree |
+| Tree comparison | `main` and `staging/neon` have identical file trees |
+| Working tree | Clean after sync |
+| Open PRs / issues | None found in the connected GitHub repository at review time |
+| Latest application PRs before this documentation update | [#39 wording update](https://github.com/arshahem-maker/Whispers/pull/39); [#40 main-to-staging sync](https://github.com/arshahem-maker/Whispers/pull/40) |
+| CI | Both required checks passed on each of PR #39 and PR #40; this documentation-only update is separate |
+
+The `staging/neon` Git branch is a GitHub source branch. It is not the same thing as a branch inside a Neon project. The app source is maintained in GitHub. The old Lovable editor/project is a divergent legacy copy and is not the source of truth for the current Neon code.
+
+### 2.2 Live URLs and deployment identifiers
+
+| Experience | Stable URL | Current evidence |
+| --- | --- | --- |
+| Production public site | <https://whispers-neon-pilot.whispers-by-arsh.workers.dev> | Worker version `d9a8c951-f212-467f-972d-914aba23acc6`; deployed from `main` after PR #39 |
+| Public owner-demo | <https://owner-demo-whispers-neon-pilot.whispers-by-arsh.workers.dev> | Updated by `npm run deploy:demo`; unique deployment URL <https://5d4b1603-whispers-neon-pilot.whispers-by-arsh.workers.dev> |
+| Connected staging Preview | <https://staging-neon-whispers-neon-pilot.whispers-by-arsh.workers.dev> | Refreshed after PR #40; unique deployment URL <https://9dbad8bc-whispers-neon-pilot.whispers-by-arsh.workers.dev> |
+
+The production, demo, and staging Workers have different build purposes and configuration. A preview deployment is not a production deployment. A GitHub merge alone does not update Cloudflare; each deployment command is a separate operation. The 30 November work explicitly deployed production, the owner-demo preview, and the staging preview.
+
+## 3. Public and connected reporting boundary
+
+| Surface | What visitors can do | Where submissions go | Current boundary |
+| --- | --- | --- | --- |
+| Production home `/` | Read project information and open the public demo or invited sign-in | No report submission from the home page | Clearly describes the fictional public demo and closed public reporting |
+| Production `/report` | Read the closed-intake notice and navigate to the public fictional demo | No form is rendered in production mode | Public real-report intake remains closed |
+| Owner-demo `/report` | Submit an explicitly fictional scenario and complete the simulated receipt/follow-up flow | Current browser tab memory only | No Neon binding; not a response channel; reload/close clears local demo state |
+| Production `/pilot` | See the connected pilot explanation and Google sign-in button | No report submission until invited authentication and the connected flow authorize it | Reviewer workspace access is account-gated; public visitors cannot submit by visiting the URL |
+| Staging Preview `/pilot` | See the connected pilot explanation and Google sign-in button | Connected staging services after authorized sign-in | Preview URL is intentionally public; application authorization remains account-gated |
+| Staging citizen flow | Accessible only in the documented one-account partner-demo configuration | Private staging Neon for an authorized account | Not anonymous intake; not continuously monitored; no response commitment; photos and public sharing are disabled in partner-demo mode |
+
+The words “public intake” can refer to two different things. The fictional owner-demo has public, synthetic-only intake. Real public reporting is not open. Do not describe the second as enabled merely because the first is publicly reachable.
+
+The production report route uses `PUBLIC_PRODUCTION_DEMO_ONLY`, which is true for a production-mode build. That branch returns the closed-report explanation and demo link before rendering the connected report steps. The connected form also checks the current intake mode before any connected send. Server-side authorization and the Neon intake gate remain separate controls; public route visibility alone must never be treated as permission to write to Neon.
+
+No copy change can turn a prototype into a response organization. The public partner page continues to describe Whispers as an early-stage prototype, and help/safety content says it is not an emergency service. I did not replace those accurate statements with an emergency-service claim: that could lead someone to rely on a response that nobody is committed to provide. The Core Humanitarian Standard 2024 calls for safe, appropriate ways to report concerns and for concerns to be addressed or referred; ICRC protection standards emphasize safety, context, and monitoring. Those references support the operational boundary but are not legal determinations.
+
+## 4. 30 November work completed
+
+### Copy and live deployment
+
+1. Inspected the live production `/pilot` page. It showed stale copy (“Connected fictional pilot” and the demo-only caution banner) even though current GitHub source already had newer connected-pilot copy and suppressed the banner on `/pilot`.
+2. Deployed the current `main` source to production. The page now reads “Connected Whispers pilot”, presents the current connected-service and invited-account explanation, and offers Google sign-in after it loads. The stale heading and `/pilot` banner are absent.
+3. Replaced the exact browser-demo banner copy in `src/lib/whispers/i18n.ts` with “Browser-only demonstration.” and updated the matching static translation allowlist in `src/lib/whispers/interface-catalog.json`.
+4. Merged the copy change in [PR #39](https://github.com/arshahem-maker/Whispers/pull/39), then synchronized `staging/neon` through [PR #40](https://github.com/arshahem-maker/Whispers/pull/40). Both PRs passed their required GitHub checks.
+5. Deployed the updated source to production, the separate public fictional demo, and the connected staging Preview. The public demo home visibly shows “Browser-only demonstration.” The connected pilot pages show “Connected Whispers pilot.”
+6. Updated this `progress.md` request and the README's top-level live status. The README's dated 29 November release material is now labeled as historical rather than current.
+
+### Verification performed
+
+- Browser inspection of production `/pilot` confirmed the new page title and heading, an invited Google sign-in button, and no old phrases.
+- Browser inspection of production `/report` confirmed “Public reporting is not open”, no report form, a link to the fictional public demo, and an invited pilot sign-in link.
+- Browser inspection of production `/` confirmed the fictional-only public-demo explanation and the explicit closed-public-reporting banner.
+- Browser inspection of `/partners` confirmed owner-run demonstration language, simulated roles, no implied organization endorsement, no request for sensitive case details by email, and a direct demo link.
+- Browser inspection of the owner-demo home confirmed the banner now says “Browser-only demonstration.” and the body still says to use fictional information, explains its browser-only storage, and states that there is no emergency response service.
+- Browser inspection of staging `/pilot` confirmed the connected heading, invited-account explanation, and Google sign-in button. No sign-in or report action was attempted.
+- Read-only HTTP checks returned `200` for the production home, `/report`, `/partners`, the owner-demo home, and staging home. The unauthenticated production reviewer API returned `401`.
+- Local `npm run typecheck` and `npm run lint` passed. The interface catalog parsed as valid JSON. `git diff --check` passed. Both GitHub checks passed for each of PR #39 and #40.
+- The production, demo, and staging deploy commands completed successfully. No local test suite was run for this two-string wording update. Prior recorded checks are in [`TESTING-RESULTS.md`](TESTING-RESULTS.md).
+- A final Git diff between `origin/main` and `origin/staging/neon` showed no file-tree differences. Exact old wording is absent from maintained source and docs checked during this update.
+
+No report was created, updated, opened, or deleted during this work. No Neon database, Neon Auth setting, worker secret, allowlist, public-report switch, photo setting, or legacy Supabase data was modified.
+
+## 5. Product architecture and code map
+
+### Runtime and hosting
+
+- Front end and server rendering: React 19, TypeScript, TanStack Start/Router, Vite 8, Tailwind CSS, and Nitro.
+- Hosting: Cloudflare Workers with HTML assets and SSR. The deploy scripts separate the production Worker, the connected staging Preview, and the isolated owner-demo Preview.
+- Data services: Neon Postgres, Neon Auth, Neon Functions, Neon Object Storage (S3-compatible), Realtime, and AI Gateway resources have been provisioned. Provisioning a service does not mean every UI feature uses it. Realtime, voice, and translation are not presented as working Neon features.
+- Primary code paths: `src/routes/`, `src/components/whispers/`, `src/lib/whispers/`, and `src/integrations/neon/`.
+- Migrations and data import/reconciliation: `drizzle/` and `scripts/`. Use the ordered migration runner; do not apply migration SQL by hand to production.
+- Worker configuration: `wrangler.production.jsonc`, `wrangler.preview.jsonc`, and `wrangler.demo.jsonc`.
+
+### Important code areas
+
+| File / directory | Responsibility |
+| --- | --- |
+| `src/lib/whispers/context.tsx` | Selects connected Neon, demo, and production-only route behavior from build-time settings |
+| `src/lib/whispers/public-demo.ts` | Public demo URL and production public-demo-only route guard |
+| `src/lib/whispers/store.ts` | Browser-memory demo store, including local demo receipts and in-tab lifecycle |
+| `src/routes/report.index.tsx` | Production public intake closure and report-step routing |
+| `src/routes/report.review.tsx` | Review-before-send step, explicit demo confirmation, connected intake-mode check, and disabled partner-demo photo/public-share behavior |
+| `src/routes/pilot.tsx` | Public connected-pilot entry and authenticated reviewer-workspace handoff |
+| `src/components/whispers/NeonReviewerWorkspace.tsx` | Neon reviewer workspace entry and sign-in flow |
+| `src/lib/whispers/pilot.functions.ts` | Typed function calls for connected submission, receipt, and intake-mode operations |
+| `src/lib/whispers/neon-citizen.server.ts` and `src/integrations/neon/` | Server-side Neon authorization, submission, reviewer, and private-object handling |
+| `src/components/whispers/CitizenShell.tsx` | Shared citizen layout, mode banner, top actions, and navigation |
+| `src/lib/whispers/i18n.ts`, `translation.ts`, `interface-catalog.json` | English citizen strings and static allowlist used by translation preparation |
+| `src/server.ts` | Worker SSR entry and response security headers, CSP nonce, `no-store`, and `workers.dev` no-index behavior |
+
+### Data and access safeguards recorded in the codebase
+
+- Connected report and reviewer operations are expected to derive identity from verified Neon Auth claims and trusted database roles; client-side role labels are not server authority.
+- Private report codes are generated using browser cryptographic randomness. The codebase stores a hash rather than the raw report code and avoids placing codes or report content in URLs and logs.
+- Partner-demo mode blocks public sharing and photos and limits connected real-information testing to the allowlisted account documented in the release files.
+- Reviewer report and private-photo access is workspace-scoped and server-authorized. Temporary photo URLs are revoked when the UI closes or unmounts.
+- Database transitions enforce quotas and publication/removal eligibility. Private-media deletion uses a durable cleanup queue so a failed object deletion does not silently restore report access.
+- Neon-mode translation is limited to static UI strings; submitted reports, messages, codes, and form values are not sent for machine translation. The live connected path is currently English-only.
+- Voice endpoints remain unavailable in Neon mode until a supported, bounded, reviewed transcription/moderation path exists.
+- Server routes use request-body caps, no-store handling for sensitive responses, baseline browser security headers, and a per-response nonce for HTML scripts/styles on Cloudflare Workers. The CSP still allows inline styles and should receive focused review before a sensitive operational launch.
+
+This is a repository-level description, not a claim that every control has undergone independent security review. Always inspect the current code and deployed configuration before relying on a behavior described here.
+
+## 6. Work history at a glance
+
+The detailed chronological evidence is maintained in [`TESTING-RESULTS.md`](TESTING-RESULTS.md). The following is a compact index of the major themes and milestones.
+
+### Early migration and product separation
+
+- The initial application used Lovable/Supabase-era services and contained demo, reporting, reviewer, translation, voice, and historical import paths.
+- Neon was selected as the migration target. A separate staging project was used because a safe database branch could not be created from the legacy production role.
+- Neon schema migrations, Auth, Functions, Object Storage, Realtime, and AI Gateway were provisioned; the app gradually moved to the Neon server-authorized path.
+- The `staging/neon` Git branch was established. It is distinct from a Neon project branch.
+- An isolated owner-demo build was added so visitors could see a complete simulated report/review flow without Neon bindings or secrets.
+- The team separated fictional in-browser demonstrations from connected staging and production, and made the distinction explicit on routes, metadata, help pages, and partner information.
+
+### Backend, access, data, and release hardening
+
+- Connected submission and receipt paths were moved to Neon Functions and server-side authorization. The exact account allowlist, private reviewer workspace, content limits, and intake-mode checks were progressively tightened.
+- An owner-run browser demo was separated from the connected app. Simulated roles, reports, and review decisions are not independent reviewers or real response outcomes.
+- Production `/report` was closed for anonymous public use. Public home and partner pages route visitors to the fictional demo.
+- Google OAuth/Neon Auth and invited account access were configured and exercised in earlier recorded checks. Those historical checks do not replace a current production sign-in test for each new deployment.
+- Private report deletion, retention, scheduled cleanup, backup/restore rehearsals, rate limits, authorization, and private-object cleanup received implementation and verification work. See the dated entries in `TESTING-RESULTS.md` for the precise scope of each rehearsal.
+- Historical demo rows and photo copies explicitly identified by the owner as fictional were removed from the old Lovable/Supabase source and staging copy. Other accounts, settings, metadata, or service configuration in that legacy project were not proven empty, so the legacy service has not been disabled.
+- PR #20 removed legacy Supabase/Lovable runtime paths and direct package dependencies from the maintained app. Historical migration/import artifacts and a transitive auth dependency are not evidence that the live app still uses Supabase as its runtime database.
+- Cloudflare Worker SSR security headers and per-response nonce handling were added. The public `workers.dev` surfaces use `X-Robots-Tag: noindex, nofollow`; this limits search indexing and does not make the URL private.
+- Weekly dependency update automation, GitHub verification, and repository documentation were maintained.
+
+### 25–30 November 2026 release and copy work
+
+- **25 November:** recorded Neon Auth/OAuth work, build hardening, early CI verification, and local Neon checks.
+- **26 November:** separated owner-demo and connected staging, tested a synthetic staging submit/remove path, added/refined access checks, retention, body caps, migration checksums, CSP nonce behavior, and legacy-data cleanup. The full record differentiates what was actually exercised from route-only checks.
+- **28 November:** applied and checked production database migrations 0012/0013, resulting in the documented 15-entry production ledger; verified an hourly Neon retention trigger; disabled a duplicate Cloudflare cron path after its CPU-limit failure; and deployed earlier production revisions. These older deployment IDs are not current.
+- **29 November:** merged PR #33 and #34 to route public visitors to the fictional demo and correct status wording; refreshed production, owner-demo, and staging routes. Documentation and staging source-sync PRs #35–#38 followed. This was the source of the now-superseded version `4ace4004`.
+- **30 November:** detected that production still served stale `/pilot` copy, deployed the current GitHub source (`d9a8c951`), replaced the demo-only banner with “Browser-only demonstration.” in PR #39, merged PR #40 to sync staging, and refreshed all three deployments. Browser inspection confirmed current text and the closed public-report route.
+
+## 7. Verification ledger and interpretation
+
+### 30 November checks
+
+- Local typecheck: passed.
+- Local lint: passed.
+- Interface catalog JSON parse: passed.
+- `git diff --check`: passed.
+- Production build/deploy: completed; Worker version `d9a8c951-f212-467f-972d-914aba23acc6`.
+- Owner-demo build/deploy: completed; Preview deployment URL `5d4b1603-...`.
+- Staging build/deploy: completed; Preview deployment URL `9dbad8bc-...`.
+- PR #39 and PR #40 GitHub checks: passed.
+- Read-only HTTP route checks: production `/`, `/report`, `/partners`, owner-demo `/`, and staging `/` returned `200`.
+- Read-only unauthenticated reviewer API check: `401`, as expected without a verified account.
+- Browser check: `/pilot` headings and auth buttons rendered; production `/report` rendered the closed notice and no report form; owner-demo rendered the new banner and fictional-only safety copy.
+- Data integrity boundary: no sign-in, report creation, update, deletion, database query, retention run, or service configuration change occurred in this update.
+
+### Previously recorded checks
+
+Earlier repository work recorded local TypeScript checks, ESLint, a 40-test Vitest suite across 11 files, production and demo builds, Bun dependency audit with no known vulnerabilities on that lockfile snapshot, and disposable PostgreSQL migration/authorization/import-rehearsal scripts. The exact code revision and results for these are recorded in `TESTING-RESULTS.md`. Do not read those results as proving every current authenticated workflow, private-photo flow, restore, alert, or operational response.
+
+### What a `200` does and does not prove
+
+A successful route response proves that a route returned a page at the time checked. It does not prove that Google login succeeds, that a specific account is allowlisted, that an authenticated submission is authorized, that reports are monitored, that alerts work, that backups can be restored, or that anyone will respond. An unauthenticated API `401` is evidence of one access boundary, not a complete security assessment.
+
+## 8. Current feature availability
+
+| Feature | Public demo | Connected Neon path | Notes |
+| --- | --- | --- | --- |
+| Report form | Yes, fictional only | Mode and authorization dependent | Production public route stops before connected form |
+| Database persistence | No | Neon, for authorized paths | Browser demo uses tab memory only |
+| Reviewer workspace | Simulated roles | Authenticated invited account | Demo roles are fictional; connected roles are server-authorized |
+| Public sharing | Simulated sample states only | Disabled in restricted partner-demo mode | Never treat a demo state as a real approval |
+| Photos | Browser demo capability may show sample/demo behavior | Disabled for restricted partner-demo | Do not send real/private imagery through the public demo |
+| Voice | Not an operational connected feature | Disabled/unavailable | Requires reviewed recording, upload, transcription, moderation, and cost controls |
+| Translation | Demo/static interface preparation only | English-only active connected UI | Machine output would require review; report content must not be machine-translated by the app |
+| Realtime | Not required for demo | Resource provisioned; app feature not advertised as live | Provisioning does not prove connected realtime behavior |
+| Emergency response | No | No | No dispatch, monitoring promise, or emergency workflow |
+
+Availability can vary by build. Check the deployed version and active configuration rather than relying on this table after a future change.
+
+## 9. Current limitations and follow-up work
+
+These are genuine future work items, not claims that a current public emergency service exists.
+
+### Deferred by the project owner for now
+
+1. **Custom domain and search indexing:** remain deferred. Current direct `workers.dev` URLs and `noindex` behavior are acceptable for current direct-link demonstrations. Revisit if discoverability, branding, or public indexing becomes a project goal.
+2. **Preview access restriction:** the project owner has accepted an openly reachable staging Preview URL for now. It is not considered private. If it later contains material that must be restricted, configure Cloudflare Access before sharing or adding sensitive Preview data. Cloudflare states that Worker Preview URLs may be public and describes Access as an access-control option; see References.
+3. **Partner organization and staffed response process:** deferred for future operational planning. There is no named organization or team committed to monitor, triage, or answer public reports.
+4. **Independent human review:** deferred because additional reviewers/testers are not currently available. Simulated role workflows are not substitutes for independent review.
+5. **Emergency-service positioning:** deferred and not applied to current site copy. Do not call the current product an emergency service. Such a claim would need to match an actual accountable operator, reliable monitoring/coverage, clearly scoped response commitments, escalation/referral arrangements, and a validated safety process. A copy-only change would mislead people about help they can rely on.
+6. **Anonymous public real-report intake:** requested but not enabled. Public visitors may use only the fictional browser demo. The connected one-account path is not public intake.
+
+### Technical, operational, and service gaps to resolve before any real public intake
+
+- Name the legal and operational service owner, privacy contact, safeguarding lead, incident owner, and people with authority to change intake settings.
+- Define operating hours, accepted content, expected review times, response limits, escalation/referral paths, out-of-hours behavior, and what happens when the system is unavailable. If there is no response coverage, do not collect reports in a way that implies they will be handled.
+- Complete and publish an accurate data notice: operator/controller, purposes, legal basis where applicable, processors, storage locations/transfers, data types, retention for active records/backups/logs/photos, rights, contact, complaint path, and safety limits.
+- Assess likely harms from collecting incident narratives, location/time details, identities, media, and account/device metadata. Decide what is necessary, minimize granularity, and confirm safe storage, access, disclosure, and retention in the operating context.
+- Establish incident response for unauthorized access, data loss, false or harmful submissions, threats to sources, and provider outages. Add practical monitoring and tested escalation; do not rely only on application logs.
+- Independently review server authorization, report-code entropy and recovery, rate limits/abuse handling, retention/deletion and media-cleanup queues, database/object restore, OAuth origins, CSP, and deployment rollback.
+- Test the complete connected public/organization workflows with synthetic data and qualified independent reviewers. Test accessibility, screen readers, language comprehension, low bandwidth, device constraints, abuse cases, and safe exit behavior with appropriate safeguards.
+- Review native-language translations with qualified speakers and the intended communities. The connected production path is English-only today.
+- Keep voice and AI-assisted reporting unavailable until consent, data flow, human review, moderation, hallucination/error limits, and recurring cost caps are defined and tested.
+- Verify production retention health and restore procedures at the configured database, object store, and provider-log layers. A scheduled job existing is not evidence that an operator is watching failures.
+- Reconcile the Lovable/Supabase legacy project's remaining users, secrets/configuration, historical audit and migration metadata, and other non-report data before considering retirement. Previous deletion of explicitly fictional sample reports does not prove that service contains no other state.
+- Decide if a public, searchable custom-domain site is appropriate only after the operator, notices, safety copy, public reporting boundary, and discoverability trade-offs are settled.
+
+### Demonstration improvements that can be done without opening real intake
+
+- Continue improving the fictional-only demo and show it clearly as a simulation.
+- Keep demo and connected environments visually distinguishable.
+- Preserve a no-submission investor walkthrough, including the browser-only report, simulated receipt, simulated review, and simulated update.
+- Add accessibility and responsive checks to release workflows, and ensure the demo never silently writes to connected services.
+- Keep a deployment ledger and attach checks to exact commits and Worker versions.
+- Review public text and screenshots to remove ambiguous labels that imply real responders, real evidence checks, or organizational endorsements.
+
+## 10. Items explicitly not done
+
+- No public or anonymous real report intake was enabled.
+- The site was not relabeled as an emergency service.
+- No safety disclaimer or “not an emergency response service” text was removed.
+- No organization response process, independent human review, or user testing was represented as complete.
+- No Cloudflare Access policy, custom domain, or search indexing configuration was changed; public staging Preview URLs are acceptable for now by the project owner's direction.
+- No real, sensitive, or user-submitted report was entered or tested.
+- No production/staging Neon data or intake flags were changed.
+- No credentials, OAuth settings, allowlists, roles, or worker secrets were read or changed.
+- No Lovable credits were consumed. This work used the GitHub source and existing Cloudflare deployment access; no plugin or extra skill installation was required.
+
+## 11. Project history and deeper source records
+
+Use these files for details omitted from this current-state summary:
+
+- [`README.md`](README.md) — setup, Neon configuration, current release snapshot, and dated operational notes.
+- [`TESTING-RESULTS.md`](TESTING-RESULTS.md) — dated local/hosted verification, what passed, what failed, and exact evidence boundaries.
+- [`RELEASE-READINESS.md`](RELEASE-READINESS.md) — risk register and decision framework. Its older deployment identifiers should be read as historical where superseded by this 30 November update.
+- [`roadmap.md`](roadmap.md) — earlier roadmap snapshot and work requiring an accountable operator or outside organization.
+- [`AGENTS.md`](AGENTS.md) — repository instructions for migrations, data boundaries, auth, generated files, and secret handling.
+
+Important historical data notes:
+
+- The old Lovable project is unpublished and diverged from GitHub. Repository pushes do not prove which branch Lovable is connected to or update the Lovable editor's preview.
+- Five rows explicitly confirmed as fictional and their three related photo copies were removed from the legacy source and staging copy at the project owner's direction. The database/service remains enabled; no claim is made that every user, setting, audit record, or unrelated object was removed.
+- Production migrations 0012 and 0013 were previously applied to the production Neon database, and the recorded ledger has 15 migrations. Staging is separately configured. The currently connected reports and storage were not inspected as part of the 30 November copy request.
+- No reports were created by the 30 November text/deployment task. This does not assert that the connected Neon databases have no existing report rows from earlier work.
+
+## 12. Humanitarian and operational references
+
+These are reference materials for a future responsible operator and partner; they are not a certification, legal opinion, or proof that Whispers complies with them.
+
+- [Core Humanitarian Standard 2024 — Commitment 5](https://handbook.corehumanitarianstandard.org/en/chs/2024): safe and appropriate feedback/complaint channels, people understanding how concerns are addressed, and management or referral of concerns. This supports the design conclusion that intake should not imply a response unless there is a real process to address or refer it.
+- [ICRC Professional Standards for Protection Work, fourth edition (2024)](https://www.icrc.org/en/article/professional-standards-protection-work-fourth-edition): minimum standards for safe and effective protection work, including context, risk, engagement, accountability, and monitoring.
+- [ICRC tip sheet on confidential digital dialogue in humanitarian emergencies](https://www.icrc.org/en/publication/4481-tip-sheet-maintaining-confidential-digital-dialogue-during-humanitarian-emergencies): explains that confidentiality and secure digital transfer matter because mishandling can create risks for affected people and humanitarian workers.
+- [OCHA/UNDAC situation handbook](https://knowledge.base.unocha.org/wiki/spaces/UNDAC/pages/4695785490): describes information management, assessment, analysis, and communication as planned components of operational situational awareness.
+- [Cloudflare Worker Previews](https://developers.cloudflare.com/workers/previews/): Preview URL behavior, public reachability, deployment-specific settings, and Access options. The current staging Preview is intentionally public by project-owner direction.
+- [Cloudflare Preview setup](https://developers.cloudflare.com/workers/previews/get-started/): stable Preview URL versus unique deployment URL and Preview configuration.
+
+The conclusion that a project without monitoring or response should not be advertised as an emergency service is an operational safety judgment informed by these standards and the app's actual capability—not a legal determination.
+
