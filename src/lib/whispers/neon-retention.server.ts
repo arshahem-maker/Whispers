@@ -75,6 +75,12 @@ export async function runNeonRetention() {
   }
   await db`select public.whispers_purge_pilot_limits()`;
   await db`delete from public.voice_request_limits where started_at < now() - interval '1 day'`;
+  const [demoTable] = await db<{ present: boolean }[]>`
+    select to_regclass('public.whispers_public_demo_submissions') is not null as present
+  `;
+  if (demoTable?.present) {
+    await db`delete from public.whispers_public_demo_submissions where expires_at <= now()`;
+  }
   if (failed) throw new Error("Some private media cleanup jobs need retrying.");
   return { ok: true, expired: result?.expired ?? 0 };
 }

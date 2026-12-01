@@ -1,17 +1,17 @@
 # Whispers project progress and current-state record
 
-**Last reviewed:** 30 November 2026  
+**Last reviewed:** 1 December 2026
 **Repository:** [`arshahem-maker/Whispers`](https://github.com/arshahem-maker/Whispers)  
 **Purpose:** One detailed, dated account of the maintained source, deployed experiences, work completed, evidence, known limits, and deliberately deferred work.  
 **Source of truth:** The GitHub repository and the deployment records listed below. Old dated paragraphs in other documents are historical snapshots; when they conflict with this file's current-state section, use the newer snapshot and verify the live deployment before acting.
 
 ## 1. Executive summary
 
-Whispers currently has three distinct hosted experiences. The public production site presents a public, fictional-only browser demonstration. A separate public owner-demo worker executes the simulated report workflow entirely in the browser. A connected pilot page exposes Google sign-in for invited accounts. None of these is an emergency response service, and the production site does not accept anonymous public reports.
+Whispers currently has three distinct hosted experiences. The public production site presents a public, fictional-only browser demonstration. A separate public owner-demo worker executes the simulated report workflow entirely in the browser. The connected staging Preview has an invited-account pilot plus a public Neon write test that accepts only fixed fictional scenario choices and saves them in a separate staging table. None of these is an emergency response service, and production does not accept anonymous public reports.
 
-Public fictional submissions are available for demonstrations. They remain in the browser tab, do not enter Neon, and are removed when that tab is refreshed or closed. The connected pilot is separate. A restricted staging configuration has been documented as allowing a single authorized account to use a private partner-demo path; that path is not open to the public, is not continuously monitored, and has no response commitment. Production's public `/report` route is closed by the production build guard.
+Public fictional submissions are available for demonstrations. The owner-demo submissions remain in the browser tab and disappear when the tab is refreshed or closed. The staging `/neon-demo` form provides a separate Neon persistence demonstration with three hard-coded fictional scenarios, no narrative entry, and scheduled deletion after 24 hours. It is not a report channel. The connected real-information pilot remains limited to an authorized staging account; production's public `/report` route is closed by the production build guard.
 
-The public Preview URL is intentionally reachable by anyone with its address, as the project owner has explicitly accepted for demonstration. Search indexing and a custom domain are deferred. A public link is not the same as public reporting access: the pilot still requires an invited account, and the public report route stays closed.
+The public Preview URL is intentionally reachable by anyone with its address, as the project owner has explicitly accepted for demonstration. Search indexing and a custom domain are deferred. The public link exposes only the synthetic Neon test form; the pilot still requires an invited account, and real public reporting stays closed.
 
 The latest copy update removed the stale `/pilot` heading “Connected fictional pilot” from the live build by deploying the current GitHub source. The browser-only banner “Demo — use fictional information.” was replaced in source and across the public demo with “Browser-only demonstration.” The surrounding warnings remain. The project owner did not sign in or submit any report during the 30 November copy and deployment work; no Neon data or intake flags were changed.
 
@@ -21,13 +21,12 @@ The latest copy update removed the stale `/pilot` heading “Connected fictional
 
 | Item | Current value |
 | --- | --- |
-| `main` | `49ac5d81d5b73f53e37d50694f0081a17e1e0330` — application source merge PR #39, before this documentation-only update |
-| `staging/neon` | `a75cd99f7aab1d2a1f9cb265495d156d7c8d5987` — source sync PR #40, same application tree |
-| Tree comparison | `main` and `staging/neon` have identical file trees |
-| Working tree | Clean after sync |
-| Open PRs / issues | None found in the connected GitHub repository at review time |
-| Latest application PRs before this documentation update | [#39 wording update](https://github.com/arshahem-maker/Whispers/pull/39); [#40 main-to-staging sync](https://github.com/arshahem-maker/Whispers/pull/40) |
-| CI | Both required checks passed on each of PR #39 and PR #40; this documentation-only update is separate |
+| `main` and `staging/neon` | The public synthetic Neon demo is merged on both branches through PR #49 and PR #48 respectively |
+| Tree comparison | `main` and `staging/neon` had identical tracked file trees at the latest fetch; both include the same demo source commit |
+| Working tree | Feature branch `codex/public-neon-demo`; docs refreshed here after merged code PRs |
+| Open PRs / issues | PR #48 and PR #49 are merged; other open items not re-audited in this update |
+| Latest application PRs | [#48 staging sync](https://github.com/arshahem-maker/Whispers/pull/48); [#49 main merge](https://github.com/arshahem-maker/Whispers/pull/49) |
+| CI | Required checks passed for the public-demo source PRs before merge |
 
 The `staging/neon` Git branch is a GitHub source branch. It is not the same thing as a branch inside a Neon project. The app source is maintained in GitHub. The old Lovable editor/project is a divergent legacy copy and is not the source of truth for the current Neon code.
 
@@ -37,7 +36,7 @@ The `staging/neon` Git branch is a GitHub source branch. It is not the same thin
 | --- | --- | --- |
 | Production public site | <https://whispers-neon-pilot.whispers-by-arsh.workers.dev> | Worker version `d9a8c951-f212-467f-972d-914aba23acc6`; deployed from `main` after PR #39 |
 | Public owner-demo | <https://owner-demo-whispers-neon-pilot.whispers-by-arsh.workers.dev> | Updated by `npm run deploy:demo`; unique deployment URL <https://5d4b1603-whispers-neon-pilot.whispers-by-arsh.workers.dev> |
-| Connected staging Preview | <https://staging-neon-whispers-neon-pilot.whispers-by-arsh.workers.dev> | Refreshed after PR #40; unique deployment URL <https://9dbad8bc-whispers-neon-pilot.whispers-by-arsh.workers.dev> |
+| Connected staging Preview | <https://staging-neon-whispers-neon-pilot.whispers-by-arsh.workers.dev> | Updated 1 December 2026; latest unique deployment URL <https://aa00182a-whispers-neon-pilot.whispers-by-arsh.workers.dev> |
 
 The production, demo, and staging Workers have different build purposes and configuration. A preview deployment is not a production deployment. A GitHub merge alone does not update Cloudflare; each deployment command is a separate operation. The 30 November work explicitly deployed production, the owner-demo preview, and the staging preview.
 
@@ -49,10 +48,11 @@ The production, demo, and staging Workers have different build purposes and conf
 | Production `/report` | Read the closed-intake notice and navigate to the public fictional demo | No form is rendered in production mode | Public real-report intake remains closed |
 | Owner-demo `/report` | Submit an explicitly fictional scenario and complete the simulated receipt/follow-up flow | Current browser tab memory only | No Neon binding; not a response channel; reload/close clears local demo state |
 | Production `/pilot` | See the connected pilot explanation and Google sign-in button | No report submission until invited authentication and the connected flow authorize it | Reviewer workspace access is account-gated; public visitors cannot submit by visiting the URL |
+| Staging Preview `/neon-demo` | Choose one of three fixed fictional scenarios and submit without signing in | Separate `whispers_public_demo_submissions` table in staging Neon | No free text, names, contacts, exact locations, photos, or report content; five submissions per IP per hour, 100 total per hour; scheduled deletion after 24 hours |
 | Staging Preview `/pilot` | See the connected pilot explanation and Google sign-in button | Connected staging services after authorized sign-in | Preview URL is intentionally public; application authorization remains account-gated |
 | Staging citizen flow | Accessible only in the documented one-account partner-demo configuration | Private staging Neon for an authorized account | Not anonymous intake; not continuously monitored; no response commitment; photos and public sharing are disabled in partner-demo mode |
 
-The words “public intake” can refer to two different things. The fictional owner-demo has public, synthetic-only intake. Real public reporting is not open. Do not describe the second as enabled merely because the first is publicly reachable.
+The words “public intake” can refer to two different things. The fictional owner-demo and the fixed-choice Neon test are public demonstrations. Real public reporting is not open. Do not describe the test route as accepting public reports.
 
 The production report route uses `PUBLIC_PRODUCTION_DEMO_ONLY`, which is true for a production-mode build. That branch returns the closed-report explanation and demo link before rendering the connected report steps. The connected form also checks the current intake mode before any connected send. Server-side authorization and the Neon intake gate remain separate controls; public route visibility alone must never be treated as permission to write to Neon.
 

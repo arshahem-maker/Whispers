@@ -4,16 +4,15 @@
 **Scope:** GitHub `staging/neon`, the connected Neon staging preview, the isolated owner-run Cloudflare demo preview, and the separately deployed Cloudflare production Worker.
 **Decision:** Not ready for open public or organization-backed reporting. The staging service is connected to live Neon services and accepts real-information submissions only from one authorized account in a private, unmonitored mode. That narrow path is not a public response service.
 
-> **Current-state pointer — 30 November 2026:** This assessment remains in force:
-> Whispers is not an emergency response service, and anonymous/public real-report
-> intake remains closed. Production now serves current GitHub `main` and the
-> separate fictional-only public demo; `/report` is closed and `/pilot` is
-> account-gated. Production Worker version
-> `d9a8c951-f212-467f-972d-914aba23acc6` is live. The source copy update and
-> staging sync are PRs #39 and #40; both passed required checks. For exact
-> routes, verification, deployments, current branches, and deferred work, see
-> [`progress.md`](progress.md). The older deployment identifiers and statements
-> in this assessment are historical where they conflict with that record.
+> **Current-state pointer — 1 December 2026:** Whispers is not an emergency
+> response service, and anonymous/public real-report intake remains closed.
+> Production `/report` is closed. Public staging `/neon-demo` accepts only
+> three fixed fictional test choices and stores them in a separate table with
+> scheduled 24-hour deletion; it cannot receive report narratives or media.
+> The staging Preview is intentionally public, while the connected pilot still
+> requires an invited account. Production Worker version
+> `d9a8c951-f212-467f-972d-914aba23acc6` was not changed. For exact routes,
+> verification, deployment IDs, and current boundaries, see [`progress.md`](progress.md).
 
 > **Current deployment update — 29 November 2026:** Production Worker version `4ace4004-fce8-4f7a-aea0-d21124d95a94` serves GitHub `main` code merge commit `f609d45`. After docs-only PR #35 and branch-sync PR #36, `main` (`551d3f7`) and `staging/neon` (`0e60b62`) have identical trees. Public visitors are routed to a separate browser-only fictional demo; production `/report` is closed and no public form submits reports to Neon. The connected reviewer pilot remains invite-only and the production intake gate remains off. The owner-demo Preview is public, has no Neon bindings or credentials, and keeps synthetic submissions only in browser memory. No connected database or report data was changed by this presentation update. The sections below are historical where they describe earlier revisions or state that production was not deployed.
 
