@@ -1,5 +1,24 @@
 # Whispers verification results
 
+## Production report page links to synthetic Neon demo — 1 December 2026
+
+- PR #54 updated production `/report` with a direct link to the public
+  synthetic-only Neon staging test; PR #55 synced the same source to
+  `staging/neon`. Both required checks passed.
+- Deployed production Worker version
+  `d8880b3c-d201-4132-af38-a95d892f10ca` to
+  <https://whispers-neon-pilot.whispers-by-arsh.workers.dev>.
+- Browser verification showed that `/report` says real public reporting is not
+  open, explains the fixed fictional-only staging test, and links to the stable
+  staging `/neon-demo` route. The linked page displayed all three fixed
+  scenarios and the 24-hour deletion notice. No submission was made during this
+  link check; the Neon write was separately proven by receipts recorded below.
+- No production Neon migration, production intake flag, or report record was
+  changed. Real public reporting remains closed, and neither site describes
+  Whispers as an emergency service.
+- Local typecheck, lint, build, JSON catalog verification, and all 40 tests
+  passed.
+
 ## Public synthetic Neon write demonstration — 1 December 2026
 
 - Added and applied `drizzle/neon/0014_public_neon_demo_submissions.sql` only to
