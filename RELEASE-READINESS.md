@@ -10,9 +10,10 @@
 > three fixed fictional test choices and stores them in a separate table with
 > scheduled 24-hour deletion; it cannot receive report narratives or media.
 > The staging Preview is intentionally public, while the connected pilot still
-> requires an invited account. Production Worker version
-> `d9a8c951-f212-467f-972d-914aba23acc6` was not changed. For exact routes,
-> verification, deployment IDs, and current boundaries, see [`progress.md`](progress.md).
+> requires an invited account. Production `/report` links to that staging test
+> while real report submissions stay closed. Production Worker version is
+> `d8880b3c-d201-4132-af38-a95d892f10ca`. For exact routes, verification,
+> deployment IDs, and current boundaries, see [`progress.md`](progress.md).
 
 > **Current deployment update — 29 November 2026:** Production Worker version `4ace4004-fce8-4f7a-aea0-d21124d95a94` serves GitHub `main` code merge commit `f609d45`. After docs-only PR #35 and branch-sync PR #36, `main` (`551d3f7`) and `staging/neon` (`0e60b62`) have identical trees. Public visitors are routed to a separate browser-only fictional demo; production `/report` is closed and no public form submits reports to Neon. The connected reviewer pilot remains invite-only and the production intake gate remains off. The owner-demo Preview is public, has no Neon bindings or credentials, and keeps synthetic submissions only in browser memory. No connected database or report data was changed by this presentation update. The sections below are historical where they describe earlier revisions or state that production was not deployed.
 

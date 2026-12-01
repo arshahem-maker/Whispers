@@ -7,7 +7,7 @@
 
 ## 1. Executive summary
 
-Whispers currently has three distinct hosted experiences. The public production site presents a public, fictional-only browser demonstration. A separate public owner-demo worker executes the simulated report workflow entirely in the browser. The connected staging Preview has an invited-account pilot plus a public Neon write test that accepts only fixed fictional scenario choices and saves them in a separate staging table. None of these is an emergency response service, and production does not accept anonymous public reports.
+Whispers currently has three distinct hosted experiences. The public production site presents a public, fictional-only browser demonstration. Its `/report` route says real reporting is closed and links to the synthetic Neon write test on staging. A separate public owner-demo worker executes the simulated report workflow entirely in the browser. The connected staging Preview has an invited-account pilot plus a public Neon write test that accepts only fixed fictional scenario choices and saves them in a separate staging table. None of these is an emergency response service, and production does not accept real public reports.
 
 Public fictional submissions are available for demonstrations. The owner-demo submissions remain in the browser tab and disappear when the tab is refreshed or closed. The staging `/neon-demo` form provides a separate Neon persistence demonstration with three hard-coded fictional scenarios, no narrative entry, and scheduled deletion after 24 hours. It is not a report channel. The connected real-information pilot remains limited to an authorized staging account; production's public `/report` route is closed by the production build guard.
 
@@ -21,12 +21,12 @@ The latest copy update removed the stale `/pilot` heading “Connected fictional
 
 | Item | Current value |
 | --- | --- |
-| `main` and `staging/neon` | The public synthetic Neon demo is merged on both branches through PR #49 and PR #48 respectively |
-| Tree comparison | `main` and `staging/neon` had identical tracked file trees at the latest fetch; both include the same demo source commit |
-| Working tree | Feature branch `codex/public-neon-demo`; docs refreshed here after merged code PRs |
-| Open PRs / issues | PR #48 and PR #49 are merged; other open items not re-audited in this update |
-| Latest application PRs | [#48 staging sync](https://github.com/arshahem-maker/Whispers/pull/48); [#49 main merge](https://github.com/arshahem-maker/Whispers/pull/49) |
-| CI | Required checks passed for the public-demo source PRs before merge |
+| `main` and `staging/neon` | Synthetic Neon demo and production-page entry point merged on both branches through PRs #54 and #55 |
+| Tree comparison | `main` and `staging/neon` had identical tracked file trees at the latest fetch |
+| Working tree | Feature branch `codex/acaps-synthetic-demo-entry`; deployment notes refreshed after merge |
+| Open PRs / issues | PRs #54 and #55 are merged; other repository issues were not re-audited here |
+| Latest application PRs | [#54 main merge](https://github.com/arshahem-maker/Whispers/pull/54); [#55 staging sync](https://github.com/arshahem-maker/Whispers/pull/55) |
+| CI | Required checks passed for PRs #54 and #55 before merge |
 
 The `staging/neon` Git branch is a GitHub source branch. It is not the same thing as a branch inside a Neon project. The app source is maintained in GitHub. The old Lovable editor/project is a divergent legacy copy and is not the source of truth for the current Neon code.
 
@@ -34,7 +34,7 @@ The `staging/neon` Git branch is a GitHub source branch. It is not the same thin
 
 | Experience | Stable URL | Current evidence |
 | --- | --- | --- |
-| Production public site | <https://whispers-neon-pilot.whispers-by-arsh.workers.dev> | Worker version `d9a8c951-f212-467f-972d-914aba23acc6`; deployed from `main` after PR #39 |
+| Production public site | <https://whispers-neon-pilot.whispers-by-arsh.workers.dev> | Worker version `d8880b3c-d201-4132-af38-a95d892f10ca`; `/report` links to the synthetic-only staging Neon test; real reports remain closed |
 | Public owner-demo | <https://owner-demo-whispers-neon-pilot.whispers-by-arsh.workers.dev> | Updated by `npm run deploy:demo`; unique deployment URL <https://5d4b1603-whispers-neon-pilot.whispers-by-arsh.workers.dev> |
 | Connected staging Preview | <https://staging-neon-whispers-neon-pilot.whispers-by-arsh.workers.dev> | Updated 1 December 2026; latest unique deployment URL <https://aa00182a-whispers-neon-pilot.whispers-by-arsh.workers.dev> |
 
@@ -157,6 +157,7 @@ The detailed chronological evidence is maintained in [`TESTING-RESULTS.md`](TEST
 - **28 November:** applied and checked production database migrations 0012/0013, resulting in the documented 15-entry production ledger; verified an hourly Neon retention trigger; disabled a duplicate Cloudflare cron path after its CPU-limit failure; and deployed earlier production revisions. These older deployment IDs are not current.
 - **29 November:** merged PR #33 and #34 to route public visitors to the fictional demo and correct status wording; refreshed production, owner-demo, and staging routes. Documentation and staging source-sync PRs #35–#38 followed. This was the source of the now-superseded version `4ace4004`.
 - **30 November:** detected that production still served stale `/pilot` copy, deployed the current GitHub source (`d9a8c951`), replaced the demo-only banner with “Browser-only demonstration.” in PR #39, merged PR #40 to sync staging, and refreshed all three deployments. Browser inspection confirmed current text and the closed public-report route.
+- **1 December:** merged PR #54 and staging sync #55, then deployed production Worker `d8880b3c-d201-4132-af38-a95d892f10ca`. Production `/report` now links directly to the staging synthetic Neon test while keeping real reports closed; browser verification confirmed the linked test page, and no production database or intake gate was changed.
 
 ## 7. Verification ledger and interpretation
 
