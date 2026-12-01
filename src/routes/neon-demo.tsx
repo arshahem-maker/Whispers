@@ -19,6 +19,7 @@ export const Route = createFileRoute("/neon-demo")({ component: PublicNeonDemo }
 
 function PublicNeonDemo() {
   useTranslationVersion();
+  const publicTestAvailable = import.meta.env.MODE === "staging" && CONNECTED_BACKEND;
   const submit = useServerFn(submitPublicNeonDemo);
   const [scenario, setScenario] = useState<Scenario>(scenarios[0].id);
   const [confirmed, setConfirmed] = useState(false);
@@ -48,7 +49,7 @@ function PublicNeonDemo() {
   return (
     <CitizenShell>
       <h1>{tr("Public Neon storage test")}</h1>
-      {!CONNECTED_BACKEND ? (
+      {!publicTestAvailable ? (
         <p className="card p-4 mt-4">{tr("This test is available only in the connected staging environment.")}</p>
       ) : <>
         <p className="card p-4 mt-4">
