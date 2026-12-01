@@ -22,12 +22,13 @@ integration and must not be treated as the active backend for Neon work.
   been reconciled by a responsible operator.
 - **AI services.** Neon-mode features must not depend on Lovable's AI gateway.
   Translation and voice are not yet available on Neon. Once implemented and
-  verified, they use Cloudflare Workers AI: `@cf/meta/m2m100-1.2b` for interface
-  translation and `@cf/openai/whisper-large-v3-turbo` for transcription. Both are
-  zero data retention and not used for training. Human review of machine
-  translation is not required. Spend caps are deferred; until they are added,
-  only the owner may pause these services. Keep all credentials server-only and
-  out of Git. See `docs/migration/voice-translation-provider.md`.
+  verified, interface translation uses Google Cloud Translation, and transcription
+  uses Cloudflare Workers AI `@cf/openai/whisper-large-v3-turbo` (zero data
+  retention, not used for training). Voice is offered only in the languages
+  Whisper supports; the others are text-only. Human review of machine translation
+  is not required. Spend caps are deferred; until they are added, only the owner
+  may pause these services. Keep all credentials server-only and out of Git. See
+  `docs/migration/voice-translation-provider.md`.
 - **Generated files.** Do not edit a file whose header says it is automatically
   generated.
 - **Secrets.** Keep all credentials in the relevant service's secret store or
@@ -38,7 +39,7 @@ integration and must not be treated as the active backend for Neon work.
 - Demo data goes through `src/lib/whispers/store.ts`; connected fictional-pilot data goes through the Neon server operations in `src/lib/whispers/neon-citizen.server.ts` and `src/integrations/neon/`. Every operation authorises from verified Neon Auth identity and trusted staff records, never UI state.
 - Private codes are generated client-side (CSPRNG, 160 bits) and only their SHA-256 hash is stored; never put codes or report content in URLs, storage or logs.
 - Citizen strings go through `t()`; other app-owned interface phrases use `tr()` with a bundled static allowlist. Translate only this allowlist server-side, never submitted reports, messages, private codes or form values; label machine output unreviewed and keep English available.
-- Main citizen submission may use the local fictional demo or the separately gated connected path. Staging currently permits a narrow real-information partner demonstration for exactly one allowlisted account; it is private, unmonitored, and not a response service. Full release intake remains disabled pending human review. Never serialise or trust a browser store snapshot as server authority.
+- Main citizen submission may use the local fictional demo or the separately gated connected path. Staging currently permits a narrow real-information partner demonstration for exactly one allowlisted account; it is private, unmonitored, and not a response service. Never serialise or trust a browser store snapshot as server authority.
 - Atomic database transitions enforce photo quotas, report revocation and publication eligibility; retry private media deletion through a durable cleanup queue so storage failures cannot restore access.
 - Voice reporting remains disabled in Neon mode. Do not imply it works on the active deployment until its upload and transcription path has been ported and verified. Voice upload does not require consent gating or moderation before launch. Only the owner may pause voice reporting.
 - Staff invitations grant only reviewer/expert access for their selected workspace after a verified-email match in an authenticated transactional function; sharing a generic sign-in link is not an access credential.
