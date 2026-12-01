@@ -20,6 +20,10 @@
 - Staging build and TypeScript typecheck passed. No automated test suite was
   run. The first UI attempt exposed a strict-payload parsing mismatch; it was
   corrected, redeployed, and the end-to-end submission then succeeded.
+- The first GitHub check caught a critical advisory in transitive
+  `cross-spawn@7.0.6` from ESLint. The lockfile and package override now select
+  patched `cross-spawn@7.1.2`; Bun's audit reports no vulnerabilities across
+  591 packages.
 - Public synthetic Neon testing is not public real-report intake. Production
   `/report`, the real-report release gate, the single-account pilot controls,
   and production Neon settings remain unchanged.
