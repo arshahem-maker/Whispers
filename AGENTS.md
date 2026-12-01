@@ -4,9 +4,6 @@
 > published git history — force pushing, or rebasing/amending/squashing commits
 > that are already pushed — as it rewrites history on Lovable's side and the
 > user will likely lose their project history.
->
-> Commits you push to the connected branch sync back to Lovable and show up in
-> the editor, so keep the branch in a working state.
 
 ## External services and data
 
@@ -27,9 +24,6 @@ integration and must not be treated as the active backend for Neon work.
   Translation preparation and voice remain unavailable on Neon until their
   Neon-compatible paths, review requirements, and bounded cost controls are
   implemented. Keep all credentials server-only and out of Git.
-- **Lovable sync.** Never rewrite published history. A push to one Git branch
-  does not prove it is Lovable's connected branch; verify the project's latest
-  revision and branch before claiming sync.
 - **Generated files.** Do not edit a file whose header says it is automatically
   generated.
 - **Secrets.** Keep all credentials in the relevant service's secret store or
