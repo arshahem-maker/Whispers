@@ -1,5 +1,38 @@
 # Whispers verification results
 
+## Public synthetic Neon write demonstration — 1 December 2026
+
+- Added and applied `drizzle/neon/0014_public_neon_demo_submissions.sql` only to
+  the isolated **Whispers Staging** project (`main` branch). Production Neon
+  was not targeted.
+- Deployed the `whispersapi` Neon Function to staging with its separate public
+  synthetic-demo switch enabled, then deployed the staging Worker Preview at
+  <https://aa00182a-whispers-neon-pilot.whispers-by-arsh.workers.dev>.
+- Opened `/neon-demo` without signing in, selected the fixed fictional
+  “water point unavailable” option, and submitted it. The page returned
+  receipt `ed531dea`. A read-only staging query found exactly one matching row
+  with that scenario and an expiry timestamp 24 hours after creation.
+- The new table stores only a fixed scenario key and timestamps. It is separate
+  from the report table, has no browser-role grants, accepts no narrative or
+  media, applies a 5-per-IP-per-hour and 100-total-per-hour database quota, and
+  is included in scheduled retention cleanup. No report content was read or
+  changed.
+- Staging build and TypeScript typecheck passed. No automated test suite was
+  run. The first UI attempt exposed a strict-payload parsing mismatch; it was
+  corrected, redeployed, and the end-to-end submission then succeeded.
+- The first GitHub check caught a critical advisory in transitive
+  `cross-spawn@7.0.6` from ESLint. The lockfile and package override now select
+  patched `cross-spawn@7.1.2`; Bun's audit reports no vulnerabilities across
+  591 packages.
+- Public synthetic Neon testing is not public real-report intake. Production
+  `/report`, the real-report release gate, the single-account pilot controls,
+  and production Neon settings remain unchanged.
+- After the final Worker and Neon Function deployments, a browser submission
+  of the fixed “clinic service delayed” scenario returned receipt `0c28ae3a`.
+  A read-only query against the isolated staging database found exactly one
+  matching row with a 24-hour expiry. A prior submission on the final Worker
+  returned `9185cdcc` for “shelter damage.” Production was not targeted.
+
 ## Copy refresh and live deployment — 30 November 2026
 
 - Production's previously deployed `/pilot` page was behind the current GitHub
@@ -34,10 +67,10 @@
   intake remains closed. Production `/report` renders a closed notice rather
   than a form. The site does not represent itself as an emergency response
   service, and the public demonstration does not send reports to a live team.
-- GitHub `main` is merge commit `49ac5d8`; `staging/neon` is `a75cd99`. Their
-  trees are identical and there are no open pull requests or issues. See
+- The public Neon demo source is merged on `main` by PR #49 and on
+  `staging/neon` by PR #48. Both PRs passed required checks. See
   [`progress.md`](progress.md) for the current deployment matrix, architecture,
-  extensive project history, and deferred items.
+  project history, and deferred items.
 
 ## Public fictional intake and production routes — 29 November 2026
 
