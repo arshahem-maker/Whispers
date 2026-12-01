@@ -1,80 +1,97 @@
-# Voice and translation provider for Neon
+# Voice and translation providers for Neon
 
-Status: decision recorded 2 Dec 2026. Neither feature is built yet. AGENTS.md
-still says both are unavailable until they are implemented and verified.
+Status: decision recorded 3 Dec 2026, replacing the 2 Dec draft. Neither feature
+is built yet. AGENTS.md still says both are unavailable until they are
+implemented and verified.
 
 ## Decision
 
-Use **Cloudflare Workers AI** for both features:
+| Feature | Provider | Model | Free allowance | Languages covered |
+|---|---|---|---|---|
+| Transcription (voice reports) | Cloudflare Workers AI | `@cf/openai/whisper-large-v3-turbo` | 10,000 Neurons/day | 19 of 24 priority languages (see below) |
+| Interface translation | Google Cloud Translation (Basic) | NMT | 500,000 characters/month | All 24 priority languages |
 
-- **Transcription:** `@cf/openai/whisper-large-v3-turbo`
-- **Interface translation:** `@cf/meta/m2m100-1.2b`
+Voice is text-only for the five languages Whisper does not support: Oromo,
+Tigrinya, Sorani Kurdish, Kurmanji Kurdish, and Kinyarwanda.
 
-Reasons:
+## Why these two
 
-1. **Free.** The account gets 10,000 Neurons per day at no charge, on both the
-   Free and Paid Workers plans. That covers the expected volume (see below).
-2. **Data handling.** Both models are listed as zero data retention. Cloudflare's
-   Workers AI data-usage page says Customer Content is not used to train AI
-   models or to improve Cloudflare or third-party products. Voice recordings are
-   sensitive, so this matters more than price alone.
-3. **Same platform.** The app already runs on Cloudflare Workers. A Workers AI
-   binding needs no separate API key or vendor account. Credentials stay
-   server-only by design.
-4. **One vendor for both features**, so one set of terms, one quota and one bill.
+**Transcription: Whisper on Workers AI.**
+- Verified cost: 46.63 Neurons per audio minute (Cloudflare pricing page). The
+  10,000 Neuron daily allowance covers about **214 minutes of audio per day**,
+  well above the expected volume.
+- Listed as zero data retention, and Cloudflare states Customer Content is not
+  used to train models. Voice reports are the most sensitive data in the
+  product, so this matters.
+- The app already runs on Cloudflare Workers, so the AI binding needs no
+  separate API key or vendor.
 
-## Options considered
+**Interface translation: Google Cloud Translation, not M2M100.**
+- M2M100 (`@cf/meta/m2m100-1.2b`, 31,050 Neurons per million tokens) does not
+  support Oromo, Tigrinya, Sorani, Kurmanji or Kinyarwanda. Those five are
+  priority languages for this product, so M2M100 alone cannot serve them.
+- Google's NMT list includes all 24 priority languages.
+- The catalogue is 278 strings and about 5,800 characters per language. A full
+  pass across 24 languages is roughly 140,000 characters, well within the
+  500,000 character monthly free tier. Translations are cached, so cost does
+  not grow with traffic.
+- Only allowlisted static interface strings go to Google. Reports, messages,
+  codes and form values never do (AGENTS.md), so Google's data terms carry much
+  less risk here than they would for report content.
 
-| Option | Free allowance | Data policy | Verdict |
-|---|---|---|---|
-| **Cloudflare Workers AI** (Whisper, M2M100) | 10,000 Neurons/day free | Zero data retention; no training on Customer Content | **Chosen** |
-| Groq hosted Whisper | Free plan: 7,200 audio seconds/hour, 28,800/day, 2,000 requests/day | Not verified (Groq policy pages did not expose the terms in this search) | Fallback for transcription if Workers AI quota is exceeded. Its translation endpoint only translates into English, so it cannot cover interface translation. |
-| Google Cloud Speech-to-Text | First 60 minutes per month free | Not verified; the cheaper SKU is "with data logging" | Rejected: the free allowance is small and the data-logging default is a privacy risk for voice reports |
-| Google Cloud Translation (Basic) | First 500,000 characters per month free | Not verified | Second choice for translation if M2M100 coverage fails the language check below. Needs a billing account. |
-| DeepL API Free | 500,000 characters per month free | Not verified in this review | Second choice for translation. Its speech-to-text is a paid feature. |
+## Whisper language coverage
 
-## Cost arithmetic (approximate, verify in the Cloudflare dashboard)
+Checked against Whisper's official tokenizer language list.
 
-- **Whisper:** $0.000513 per audio minute. Against the Neuron price of $0.011
-  per 1,000 Neurons, that is roughly 47 Neurons per minute, so the 10,000
-  Neuron daily allowance covers about 200 minutes of audio per day.
-- **M2M100:** $0.342 per million input and output tokens. The allowance covers
-  far more interface phrases than the catalogue contains. Translations are
-  cached, so cost does not grow with traffic.
-- Figures assume the Neuron and dollar prices map directly. Confirm the exact
-  Neuron cost per call in the dashboard before relying on the numbers.
+- **Supported (19):** Amharic, Arabic, Bengali, Burmese, English, French,
+  Hausa, Haitian Creole, Hebrew, Lingala, Persian, Pashto, Portuguese, Russian,
+  Somali, Spanish, Swahili, Ukrainian, Urdu.
+- **Not supported (5), text-only:** Oromo (`om`), Tigrinya (`ti`), Sorani
+  Kurdish (`ckb`), Kurmanji Kurdish (`ku`), Kinyarwanda (`rw`).
 
-## Scope limits to check before launch
+Whisper's accuracy on low-resource languages such as Lingala, Hausa, Somali and
+Pashto is lower than on major languages. Show the reporter the transcript and
+let them edit it before submitting. This is the reporter's own check, not a
+human review requirement.
 
-- **Language coverage for M2M100.** The app's priority list includes Oromo
-  (`om`), Tigrinya (`ti`), Sorani Kurdish (`ckb`), Kinyarwanda (`rw`), Lingala
-  (`ln`), Haitian Creole (`ht`) and Hausa (`ha`). I could not confirm from the
-  model page that every one of these is supported. Test each language with the
-  real catalogue before enabling it. If one fails, fall back to Google Cloud
-  Translation for that language only.
-- **Machine output.** Machine translations stay labelled as not reviewed by a
-  native speaker. Human review is not required (owner decision, 2 Dec 2026).
-- **Interface only.** Translation covers the allowlisted interface phrases only.
-  It never receives submitted reports, messages, private codes or form values
-  (AGENTS.md).
-- **Voice input.** Whisper accepts a `language` hint and a `vad_filter` option.
-  Set the language from the reporter's choice, and check how the model handles
-  languages outside its training set before enabling voice for them.
-- **Spend caps are deferred.** Until caps are added, the owner can pause voice
-  and translation (AGENTS.md).
+## Options rejected
 
-## Not verified in this review
+| Option | Reason |
+|---|---|
+| M2M100 on Workers AI for translation | Misses five priority languages (above) |
+| Groq hosted Whisper | Same Whisper language list, so no extra coverage. Its free tier is a request and audio-second quota, not a second source of languages. Groq's data terms were not confirmed in this review. |
+| Google Cloud Speech-to-Text | Only 60 free minutes per month. Its cheaper pricing depends on data logging, which is a privacy risk for voice reports. |
+| DeepL API Free | Free tier of 500,000 characters per month. Third-party commentary says API Free terms allow content to be stored indefinitely, which the translation of this product does not need. Not used. |
 
-- Groq's and DeepL's data-retention terms (the pages fetched did not show them).
-- The exact Neuron cost per Whisper call and per translation call.
-- M2M100 output quality and coverage for the priority languages.
-- Whether the Neon Functions runtime can call Workers AI. Voice and translation
-  server code may need to run inside the Cloudflare Worker, which has the AI
-  binding, rather than in the Neon function.
+## Verified numbers
 
-## Implementation notes (for the build PR, not this one)
+- Workers AI free allocation: 10,000 Neurons per day, reset daily at 00:00 UTC.
+  Going over fails requests with an error, so the voice path needs a clear
+  "temporarily unavailable" state. Adding a spend cap is deferred.
+- Whisper large-v3-turbo: 46.63 Neurons per audio minute.
+- Google Cloud Translation Basic: first 500,000 characters per month free.
 
-- Add an `ai` binding to the Cloudflare Worker configs in `wrangler.*.jsonc`.
-- Keep all calls server-side. The browser never talks to Workers AI.
-- Cache translations keyed by language and catalogue hash.
-- Record the owner-only pause as a server-checked flag, not a client setting.
+## Open checks before enabling
+
+1. **Google Cloud data terms.** Confirm in Google's Cloud data-governance
+   documentation that Cloud Translation does not train on customer data. This
+   was not verified in this review.
+2. **Google billing account.** Google requires a billing account, even for free
+   use. Set a budget alert and an API quota limit on the project. Without them,
+   an accidental overage would bill.
+3. **Workers AI runtime.** The voice upload route lives in the TanStack server
+   routes (`src/routes/api/public/voice.ts`), which build into the Cloudflare
+   Worker (`wrangler.*.jsonc` main is `.output/server/index.mjs`). The AI binding
+   must be added to those configs. Confirm the binding works on a staging deploy
+   before relying on it.
+4. **Neuron cost per real call.** The 46.63 figure is the published rate. Confirm
+   the actual usage in the Workers AI dashboard after the first staging run.
+
+## Implementation notes (build PR, not this one)
+
+- Add an `ai` binding to the Cloudflare Worker configs.
+- Keep every call server-side. The browser never calls either provider.
+- Google credentials live in the Cloudflare Worker secret store, never in Git.
+- Cache translations by language and catalogue hash, so a catalogue change only
+  retranslates the changed strings.
+- Store the owner-only pause as a server-checked flag, not a client setting.

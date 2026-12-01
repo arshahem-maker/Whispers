@@ -117,7 +117,10 @@ the audit rows and the one staff invitation still need a reviewed decision.
 
 ## 6. Decisions for voice and translation on Neon (2 Dec 2026)
 
-1. **AI provider:** Cloudflare Workers AI (free tier; zero data retention). See
+1. **AI providers:** Cloudflare Workers AI for transcription (Whisper; free
+   allowance covers about 214 audio minutes a day; zero data retention) and Google
+   Cloud Translation for interface translation (free up to 500,000 characters a
+   month; covers all 24 priority languages). See
    [voice-translation-provider.md](voice-translation-provider.md) for the research
    and open checks.
 2. **Spend caps:** none for now, to be added later. Only the owner can pause the
