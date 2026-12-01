@@ -103,7 +103,7 @@ Row counts from the Lovable Supabase project, taken before freezing or deleting 
 | `whispers_reports`, `whispers_records`, `whispers_updates` | 0 | No report content to migrate |
 | `whispers_expert_*`, `whispers_media_cleanup`, `whispers_release_reviews` | 0 | Empty |
 | `storage.objects` | 0 | No private photos to migrate |
-| `whispers_audit` | 11 | Migrate or keep as an archive |
+| `whispers_audit` | 0 (was 11) | The 11 legacy test-era rows were deleted on 2 Dec 2026 after checking that nothing on Neon reads them |
 | `user_roles` | 1 | Maps an identity; check before migrating |
 | `whispers_staff_invitations` | 1 | Contains an email; check before migrating |
 | `voice_request_limits` | 10 | Cost/rate records, not reports |
@@ -115,15 +115,15 @@ Row counts from the Lovable Supabase project, taken before freezing or deleting 
 The database holds no report or photo content. Phase 3 is therefore small, but
 the audit rows and the one staff invitation still need a reviewed decision.
 
-## 6. Open decisions for voice and translation on Neon
+## 6. Decisions for voice and translation on Neon (2 Dec 2026)
 
-1. **AI provider.** Which non-Lovable provider supplies transcription and
-   translation? Credentials stay server-only (AGENTS.md).
-2. **Cost ceiling.** What daily and monthly spend limits apply, and who can
-   pause the service?
-3. **Review requirements.** Does translated text need human review before it is
-   shown? AGENTS.md requires review and labelling of machine output.
-4. **Consent and moderation.** Voice upload needs consent-gated handling and
-   moderation before it can be enabled (AGENTS.md). Confirm this is the scope.
-5. **AGENTS.md.** These features are described as unavailable until their paths
-   are implemented. Once they are built, that text needs updating.
+1. **AI provider:** Cloudflare Workers AI (free tier; zero data retention). See
+   [voice-translation-provider.md](voice-translation-provider.md) for the research
+   and open checks.
+2. **Spend caps:** none for now, to be added later. Only the owner can pause the
+   service.
+3. **Human review of machine translation:** not required. Output stays labelled
+   as machine-translated and not reviewed by a native speaker.
+4. **Voice upload:** no consent gating or moderation required before launch.
+5. **AGENTS.md:** updated to match. Both features stay marked unavailable until
+   they are built and verified.
