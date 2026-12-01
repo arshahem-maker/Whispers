@@ -1,4 +1,4 @@
-import { pilotReceiptSchema, connectedSubmitSchema } from "./src/lib/whispers/pilot-schema";
+import { pilotReceiptSchema, connectedSubmitSchema, publicNeonDemoSchema } from "./src/lib/whispers/pilot-schema";
 import { parseTriggerDelivery } from "@neon/functions/triggers";
 import { neonDatabase } from "./src/integrations/neon/database.server";
 import { timingSafeEqual } from "node:crypto";
@@ -101,7 +101,7 @@ export default {
       return reviewerHandlers[request.method]({ request: new Request(url, request) });
     }
     if (
-      (source.pathname === "/receipt" || source.pathname === "/submit" || source.pathname === "/intake-status") &&
+      (source.pathname === "/receipt" || source.pathname === "/submit" || source.pathname === "/intake-status" || source.pathname === "/public-demo") &&
       request.method === "POST"
     ) {
       const parsedBody = await readBoundedJson(request);
@@ -110,6 +110,23 @@ export default {
       if (source.pathname === "/intake-status") {
         const { currentNeonIntakeStatus } = await import("./src/integrations/neon/live-intake.server");
         return Response.json(await currentNeonIntakeStatus(), { headers });
+      }
+      if (source.pathname === "/public-demo") {
+        if (process.env["WHISPERS_PUBLIC_DEMO_ENABLED"] !== "true") {
+          return new Response(null, { status: 404, headers });
+        }
+        const body = typeof input === "object" && input !== null ? input as Record<string, unknown> : {};
+        const demo = publicNeonDemoSchema.safeParse({ scenario: body["scenario"] });
+        const quotaKey = body["quotaKey"];
+        if (!demo.success || typeof quotaKey !== "string" || !/^[0-9a-f]{64}$/.test(quotaKey)) {
+          return new Response(null, { status: 400, headers });
+        }
+        try {
+          const { submitNeonPublicDemo } = await import("./src/lib/whispers/neon-public-demo.server");
+          return Response.json(await submitNeonPublicDemo(demo.data.scenario, quotaKey), { headers });
+        } catch {
+          return new Response(null, { status: 429, headers });
+        }
       }
       const citizen = await import("./src/lib/whispers/neon-citizen.server");
       try {

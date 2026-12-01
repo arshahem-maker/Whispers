@@ -1,5 +1,5 @@
 export function callWhispersBackend(
-  path: "/receipt" | "/submit" | "/intake-status",
+  path: "/receipt" | "/submit" | "/intake-status" | "/public-demo",
   data: object,
   authorization?: string | null,
 ): Promise<unknown> | undefined {
