@@ -1,6 +1,7 @@
 import { neonDatabase } from "./database.server";
 
-const requiredReviewKinds = ["translation", "security", "legal", "safeguarding", "operations"] as const;
+// Machine translation of the static interface needs no human review (owner decision, Dec 2026).
+const requiredReviewKinds = ["security", "legal", "safeguarding", "operations"] as const;
 const stagingDatabaseHosts = new Set([
   "ep-blue-thunder-bgfcd7v8.c-9.eu-central-1.aws.neon.tech",
   "ep-blue-thunder-bgfcd7v8-pooler.c-9.eu-central-1.aws.neon.tech",

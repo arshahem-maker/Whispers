@@ -73,9 +73,10 @@ human review requirement.
 
 ## Open checks before enabling
 
-1. **Google Cloud data terms.** Confirm in Google's Cloud data-governance
-   documentation that Cloud Translation does not train on customer data. This
-   was not verified in this review.
+1. **Google Cloud data terms: closed.** Google's Cloud Translation data-usage
+   FAQ states that Google does not use submitted content to train or improve
+   Translation features, and that text is held in memory only while translating.
+   Covered by the Cloud Data Processing Addendum.
 2. **Google billing account.** Google requires a billing account, even for free
    use. Set a budget alert and an API quota limit on the project. Without them,
    an accidental overage would bill.
