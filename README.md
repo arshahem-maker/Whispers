@@ -11,8 +11,9 @@ fictional and browser-only. Neither mode is an emergency service.
 
 - Production is at <https://whispers-neon-pilot.whispers-by-arsh.workers.dev>.
   Its public home and partner pages lead to the separate fictional browser demo;
-  `/report` states that public reporting is not open. `/pilot` is the connected
-  account sign-in page. Public visitors cannot use it to submit reports.
+  `/report` states that real public reporting is not open and links to the
+  staging-only synthetic Neon test. Public visitors cannot submit real reports.
+  `/pilot` is the connected account sign-in page.
 - The public demo is at
   <https://owner-demo-whispers-neon-pilot.whispers-by-arsh.workers.dev>.
   It has no Neon binding, keeps synthetic reports in the current browser tab,
@@ -28,15 +29,16 @@ fictional and browser-only. Neither mode is an emergency service.
   24 hours. Staging and production are different Workers/configurations. Do not
   use staging as a public real-report channel.
 - Production Worker version is
-  `d9a8c951-f212-467f-972d-914aba23acc6`; the latest public demo Preview
+  `d8880b3c-d201-4132-af38-a95d892f10ca`; the latest public demo Preview
   deployment URL is
   <https://5d4b1603-whispers-neon-pilot.whispers-by-arsh.workers.dev>; the
   refreshed staging Preview URL is
   <https://aa00182a-whispers-neon-pilot.whispers-by-arsh.workers.dev>.
 - The public synthetic Neon demo is merged to `main` and `staging/neon` through
-  PRs #49 and #48 respectively; both passed their required checks. A successful
-  synthetic staging submission was verified in Neon after deployment. No
-  production report or setting was changed.
+  PRs #49 and #48 respectively. PRs #54 and #55 add its direct link from
+  production `/report`; all passed required checks. A successful synthetic
+  staging submission was verified in Neon after deployment. No production
+  report or database setting was changed.
 - Public fictional demo intake is open. Public synthetic Neon write testing is
   available on the staging Preview at `/neon-demo`; it is not report intake.
   Real anonymous/public reporting remains closed. Neither production nor
