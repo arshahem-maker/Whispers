@@ -8,7 +8,7 @@ import { useWhispers } from "@/lib/whispers/use-whispers";
 import { BASIS_LABEL, CATEGORY_LABEL, IMPACT_LABEL, TIME_LABEL, t } from "@/lib/whispers/i18n";
 import { PILOT_COUNTRIES } from "@/lib/whispers/locations";
 import { CONNECTED_BACKEND, DEMO_ONLY_BUILD, PUBLIC_PRODUCTION_DEMO_ONLY } from "@/lib/whispers/context";
-import { PUBLIC_DEMO_URL } from "@/lib/whispers/public-demo";
+import { PUBLIC_DEMO_URL, PUBLIC_NEON_DEMO_URL } from "@/lib/whispers/public-demo";
 import type { Category, Impact, KnowledgeBasis, TimeBucket } from "@/lib/whispers/types";
 
 export const Route = createFileRoute("/report/")({
@@ -16,9 +16,9 @@ export const Route = createFileRoute("/report/")({
   head: () => ({
     meta: [
       { title: "Make a report — Whispers" },
-      { name: "description", content: PUBLIC_PRODUCTION_DEMO_ONLY ? "Public reporting is closed. Explore the fictional browser-only demonstration." : DEMO_ONLY_BUILD ? "Create a fictional Whispers demo report. It stays in this browser tab." : CONNECTED_BACKEND ? "Create a report in the connected Whispers pilot. Access and current intake limits are checked before submission." : "Create a fictional Whispers demonstration report." },
+      { name: "description", content: PUBLIC_PRODUCTION_DEMO_ONLY ? "Real public reporting is closed. Try the synthetic Neon storage demonstration." : DEMO_ONLY_BUILD ? "Create a fictional Whispers demo report. It stays in this browser tab." : CONNECTED_BACKEND ? "Create a report in the connected Whispers pilot. Access and current intake limits are checked before submission." : "Create a fictional Whispers demonstration report." },
       { property: "og:title", content: "Make a report — Whispers" },
-      { property: "og:description", content: PUBLIC_PRODUCTION_DEMO_ONLY ? "Public reporting is closed. Explore the fictional browser-only demonstration." : DEMO_ONLY_BUILD ? "Create a fictional Whispers demo report. It stays in this browser tab." : CONNECTED_BACKEND ? "Create a report in the connected Whispers pilot. Access and current intake limits are checked before submission." : "Create a fictional Whispers demonstration report." },
+      { property: "og:description", content: PUBLIC_PRODUCTION_DEMO_ONLY ? "Real public reporting is closed. Try the synthetic Neon storage demonstration." : DEMO_ONLY_BUILD ? "Create a fictional Whispers demo report. It stays in this browser tab." : CONNECTED_BACKEND ? "Create a report in the connected Whispers pilot. Access and current intake limits are checked before submission." : "Create a fictional Whispers demonstration report." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -31,9 +31,10 @@ function ReportRoute() {
   if (PUBLIC_PRODUCTION_DEMO_ONLY) {
     return (
       <CitizenShell>
-        <h1>{tr("Public reporting is not open")}</h1>
-        <p className="card p-4 mt-4">{tr("This public site does not accept reports. You can explore the separate browser-only demo with fictional information; nothing is sent to a live response team.")}</p>
-        <a href={PUBLIC_DEMO_URL} className="btn btn-primary w-full mt-5">{tr("Try the fictional public demo")}</a>
+        <h1>{tr("Real public reporting is not open")}</h1>
+        <p className="card p-4 mt-4">{tr("This page does not accept real reports. For an end-to-end storage demonstration, submit one of three predefined fictional scenarios to a separate staging Neon table. The test accepts no narrative, names, contact details, exact locations, or photos, and entries expire after 24 hours. No response will be sent; this is not an emergency service.")}</p>
+        <a href={PUBLIC_NEON_DEMO_URL} className="btn btn-primary w-full mt-5">{tr("Try the public synthetic Neon test")}</a>
+        <a href={PUBLIC_DEMO_URL} className="btn btn-secondary w-full mt-3">{tr("Try the fictional browser-only demo")}</a>
         <Link to="/pilot" className="btn btn-secondary w-full mt-3">{tr("Invited pilot sign-in")}</Link>
         <p className="hint mt-5">{t("home.notEmergency")}</p>
       </CitizenShell>
