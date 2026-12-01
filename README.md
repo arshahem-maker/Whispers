@@ -32,12 +32,11 @@ fictional and browser-only. Neither mode is an emergency service.
   deployment URL is
   <https://5d4b1603-whispers-neon-pilot.whispers-by-arsh.workers.dev>; the
   refreshed staging Preview URL is
-  <https://771c58c2-whispers-neon-pilot.whispers-by-arsh.workers.dev>.
-- Application copy is merged through PR #39, then synced to staging through
-  PR #40; the application file trees match. Both PRs' required checks passed.
-  This progress-document update is documentation-only. The 30 November
-  copy/deployment refresh did not submit or alter a report and did not modify
-  database records or intake flags.
+  <https://aa00182a-whispers-neon-pilot.whispers-by-arsh.workers.dev>.
+- The public synthetic Neon demo is merged to `main` and `staging/neon` through
+  PRs #49 and #48 respectively; both passed their required checks. A successful
+  synthetic staging submission was verified in Neon after deployment. No
+  production report or setting was changed.
 - Public fictional demo intake is open. Public synthetic Neon write testing is
   available on the staging Preview at `/neon-demo`; it is not report intake.
   Real anonymous/public reporting remains closed. Neither production nor

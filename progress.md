@@ -21,13 +21,12 @@ The latest copy update removed the stale `/pilot` heading “Connected fictional
 
 | Item | Current value |
 | --- | --- |
-| `main` | `49ac5d81d5b73f53e37d50694f0081a17e1e0330` — application source merge PR #39, before this documentation-only update |
-| `staging/neon` | `a75cd99f7aab1d2a1f9cb265495d156d7c8d5987` — source sync PR #40, same application tree |
-| Tree comparison | `main` and `staging/neon` have identical file trees |
-| Working tree | Clean after sync |
-| Open PRs / issues | None found in the connected GitHub repository at review time |
-| Latest application PRs before this documentation update | [#39 wording update](https://github.com/arshahem-maker/Whispers/pull/39); [#40 main-to-staging sync](https://github.com/arshahem-maker/Whispers/pull/40) |
-| CI | Both required checks passed on each of PR #39 and PR #40; this documentation-only update is separate |
+| `main` and `staging/neon` | The public synthetic Neon demo is merged on both branches through PR #49 and PR #48 respectively |
+| Tree comparison | `main` and `staging/neon` had identical tracked file trees at the latest fetch; both include the same demo source commit |
+| Working tree | Feature branch `codex/public-neon-demo`; docs refreshed here after merged code PRs |
+| Open PRs / issues | PR #48 and PR #49 are merged; other open items not re-audited in this update |
+| Latest application PRs | [#48 staging sync](https://github.com/arshahem-maker/Whispers/pull/48); [#49 main merge](https://github.com/arshahem-maker/Whispers/pull/49) |
+| CI | Required checks passed for the public-demo source PRs before merge |
 
 The `staging/neon` Git branch is a GitHub source branch. It is not the same thing as a branch inside a Neon project. The app source is maintained in GitHub. The old Lovable editor/project is a divergent legacy copy and is not the source of truth for the current Neon code.
 
@@ -37,7 +36,7 @@ The `staging/neon` Git branch is a GitHub source branch. It is not the same thin
 | --- | --- | --- |
 | Production public site | <https://whispers-neon-pilot.whispers-by-arsh.workers.dev> | Worker version `d9a8c951-f212-467f-972d-914aba23acc6`; deployed from `main` after PR #39 |
 | Public owner-demo | <https://owner-demo-whispers-neon-pilot.whispers-by-arsh.workers.dev> | Updated by `npm run deploy:demo`; unique deployment URL <https://5d4b1603-whispers-neon-pilot.whispers-by-arsh.workers.dev> |
-| Connected staging Preview | <https://staging-neon-whispers-neon-pilot.whispers-by-arsh.workers.dev> | Updated 1 December 2026; unique deployment URL <https://771c58c2-whispers-neon-pilot.whispers-by-arsh.workers.dev> |
+| Connected staging Preview | <https://staging-neon-whispers-neon-pilot.whispers-by-arsh.workers.dev> | Updated 1 December 2026; latest unique deployment URL <https://aa00182a-whispers-neon-pilot.whispers-by-arsh.workers.dev> |
 
 The production, demo, and staging Workers have different build purposes and configuration. A preview deployment is not a production deployment. A GitHub merge alone does not update Cloudflare; each deployment command is a separate operation. The 30 November work explicitly deployed production, the owner-demo preview, and the staging preview.
 

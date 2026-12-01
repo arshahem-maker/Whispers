@@ -7,7 +7,7 @@
   was not targeted.
 - Deployed the `whispersapi` Neon Function to staging with its separate public
   synthetic-demo switch enabled, then deployed the staging Worker Preview at
-  <https://771c58c2-whispers-neon-pilot.whispers-by-arsh.workers.dev>.
+  <https://aa00182a-whispers-neon-pilot.whispers-by-arsh.workers.dev>.
 - Opened `/neon-demo` without signing in, selected the fixed fictional
   “water point unavailable” option, and submitted it. The page returned
   receipt `ed531dea`. A read-only staging query found exactly one matching row
@@ -27,6 +27,11 @@
 - Public synthetic Neon testing is not public real-report intake. Production
   `/report`, the real-report release gate, the single-account pilot controls,
   and production Neon settings remain unchanged.
+- After the final Worker and Neon Function deployments, a browser submission
+  of the fixed “clinic service delayed” scenario returned receipt `0c28ae3a`.
+  A read-only query against the isolated staging database found exactly one
+  matching row with a 24-hour expiry. A prior submission on the final Worker
+  returned `9185cdcc` for “shelter damage.” Production was not targeted.
 
 ## Copy refresh and live deployment — 30 November 2026
 
@@ -62,10 +67,10 @@
   intake remains closed. Production `/report` renders a closed notice rather
   than a form. The site does not represent itself as an emergency response
   service, and the public demonstration does not send reports to a live team.
-- GitHub `main` is merge commit `49ac5d8`; `staging/neon` is `a75cd99`. Their
-  trees are identical and there are no open pull requests or issues. See
+- The public Neon demo source is merged on `main` by PR #49 and on
+  `staging/neon` by PR #48. Both PRs passed required checks. See
   [`progress.md`](progress.md) for the current deployment matrix, architecture,
-  extensive project history, and deferred items.
+  project history, and deferred items.
 
 ## Public fictional intake and production routes — 29 November 2026
 
