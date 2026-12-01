@@ -78,11 +78,52 @@ Only after phases 0–3 are signed off:
 - Archive or delete the Lovable project. Deletion is irreversible and needs
   explicit owner confirmation.
 
-## 4. Owner decisions needed
+## 4. Decisions (owner, 1 Dec 2026)
 
-1. Approve freezing Lovable now (Phase 0). This is your action in Lovable.
-2. Are voice reporting and interface translation required on Neon? Both are
-   currently disabled there, so exiting Lovable removes them unless they are
-   ported later.
-3. Who is the responsible operator for data reconciliation (Phase 3)?
-4. Keep the Lovable project as a read-only archive, or delete it at the end?
+1. **Freeze Lovable now.** Nothing is sent to the Lovable project. The GitHub
+   connection still needs disconnecting in the Lovable UI (owner action).
+2. **Voice reporting and interface translation must work on Neon.** This is a
+   build, not a config change. AGENTS.md currently says both stay unavailable
+   until Neon-compatible paths, review requirements and bounded cost controls
+   exist, and it forbids depending on Lovable's AI gateway. Open decisions are
+   listed in section 5.
+3. **Responsible operator for data reconciliation:** the owner for now. Once
+   organisations start working with Whispers, those organisations become the
+   operators.
+4. **Delete the Lovable project at the end.** Deletion is irreversible, so it
+   waits until Phase 3 is complete and the archive in `docs/archive/lovable/`
+   is merged.
+
+## 5. Legacy database inventory (read-only, 1 Dec 2026)
+
+Row counts from the Lovable Supabase project, taken before freezing or deleting it:
+
+| Table | Rows | Note |
+|---|---|---|
+| `whispers_reports`, `whispers_records`, `whispers_updates` | 0 | No report content to migrate |
+| `whispers_expert_*`, `whispers_media_cleanup`, `whispers_release_reviews` | 0 | Empty |
+| `storage.objects` | 0 | No private photos to migrate |
+| `whispers_audit` | 11 | Migrate or keep as an archive |
+| `user_roles` | 1 | Maps an identity; check before migrating |
+| `whispers_staff_invitations` | 1 | Contains an email; check before migrating |
+| `voice_request_limits` | 10 | Cost/rate records, not reports |
+| `voice_service_controls` | 1 | Pause flag, not needed on Neon |
+| `whispers_daily_ai_usage` | 6 | Cost records, not needed on Neon |
+| `whispers_interface_translations` | 8 | Cache; can be rebuilt |
+| `whispers_release`, `buckets` | 1 each | Configuration |
+
+The database holds no report or photo content. Phase 3 is therefore small, but
+the audit rows and the one staff invitation still need a reviewed decision.
+
+## 6. Open decisions for voice and translation on Neon
+
+1. **AI provider.** Which non-Lovable provider supplies transcription and
+   translation? Credentials stay server-only (AGENTS.md).
+2. **Cost ceiling.** What daily and monthly spend limits apply, and who can
+   pause the service?
+3. **Review requirements.** Does translated text need human review before it is
+   shown? AGENTS.md requires review and labelling of machine output.
+4. **Consent and moderation.** Voice upload needs consent-gated handling and
+   moderation before it can be enabled (AGENTS.md). Confirm this is the scope.
+5. **AGENTS.md.** These features are described as unavailable until their paths
+   are implemented. Once they are built, that text needs updating.
