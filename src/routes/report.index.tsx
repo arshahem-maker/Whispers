@@ -55,6 +55,11 @@ function ReportSteps() {
   useEffect(() => { document.getElementById("step-title")?.focus(); }, [step]);
   return (
     <CitizenShell sensitive hideNav>
+      {CONNECTED_BACKEND && <section className="card p-4 mb-5">
+        <h2>{tr("Want to verify Neon storage?")}</h2>
+        <p className="mt-2">{tr("Use the public fictional test form. It stores only predefined synthetic scenarios in a separate staging table.")}</p>
+        <Link to="/neon-demo" className="btn btn-secondary w-full mt-3">{tr("Open the Neon storage test")}</Link>
+      </section>}
       {step === 1 ? <StepOne onNext={() => navigate({ to: "/report", search: { step: 2 } })} /> :
         <StepTwo onBack={() => navigate({ to: "/report", search: {} })} onNext={() => navigate({ to: "/report/review" })} />}
     </CitizenShell>
