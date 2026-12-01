@@ -1,5 +1,5 @@
 import { createMiddleware, createServerFn } from "@tanstack/react-start";
-import { connectedSubmitSchema, pilotReceiptSchema } from "./pilot-schema";
+import { connectedSubmitSchema, pilotReceiptSchema, publicNeonDemoSchema } from "./pilot-schema";
 
 const attachNeonSession = createMiddleware({ type: "function" }).client(async ({ next }) => {
   const { neonAuthClient } = await import("@/integrations/neon/auth-client");
@@ -20,6 +20,29 @@ export const submitNeonPilotReport = createServerFn({ method: "POST" })
     if (forwarded) return (await forwarded) as { accepted: true };
     const { submitNeonPilot } = await import("./neon-citizen.server");
     return submitNeonPilot(data, getRequest());
+  });
+
+export const submitPublicNeonDemo = createServerFn({ method: "POST" })
+  .validator((input) => publicNeonDemoSchema.parse(input))
+  .handler(async ({ data }) => {
+    const { getRequest, setResponseHeader } = await import("@tanstack/react-start/server");
+    const request = getRequest();
+    setResponseHeader("Cache-Control", "no-store");
+    if (request.headers.get("origin") !== new URL(request.url).origin) {
+      throw new Error("This submission could not be accepted.");
+    }
+    if (process.env["WHISPERS_PILOT_BACKEND"] !== "neon") {
+      throw new Error("The public Neon test page is unavailable in this environment.");
+    }
+    const secret = process.env["WHISPERS_BACKEND_SECRET"];
+    if (!secret) throw new Error("The public Neon test page is unavailable in this environment.");
+    const { createHmac } = await import("node:crypto");
+    const address = request.headers.get("cf-connecting-ip") ?? "unavailable";
+    const quotaKey = createHmac("sha256", secret).update(address).digest("hex");
+    const { callWhispersBackend } = await import("./backend-forward.server");
+    const forwarded = callWhispersBackend("/public-demo", { ...data, quotaKey });
+    if (!forwarded) throw new Error("The public Neon test page is unavailable in this environment.");
+    return await forwarded as { accepted: true; receipt: string; expiresAt: string };
   });
 
 export const pilotIntakeMode = createServerFn({ method: "POST" }).handler(async () => {
