@@ -4,7 +4,7 @@ Based on the code as of 3 December 2026. Not for publication until the OWNER TO 
 
 ## Who is responsible for your data
 Arsh Ahmed, an individual based in Milan, Italy, operates the Whispers service and is the data controller.
-Privacy contact: OWNER TO CONFIRM (a monitored address you choose to publish).
+Privacy contact: arshahem@gmail.com.
 
 ## What we collect when you send a report
 - The report text you write (10 to 2,000 characters).
@@ -17,7 +17,7 @@ We do not ask for your name or contact details. Please do not put them in the re
 
 ## Why and on what basis we use it
 Purpose: to receive, keep, and review reports so that reviewed information can be published in a form that does not expose sources.
-Legal basis under the GDPR: OWNER TO CONFIRM after legal review. The options are consent (given by your confirmation) or legitimate interest. Only one may be stated.
+Legal basis under the GDPR: legitimate interest (Article 6(1)(f)). The reasoning is set out in the legitimate interest assessment. You may object to this processing at any time (Article 21); see Your rights below.
 
 ## Where it is kept
 - The application runs on Cloudflare Workers.
@@ -28,20 +28,20 @@ Legal basis under the GDPR: OWNER TO CONFIRM after legal review. The options are
 - A report expires 30 days after it is submitted, unless it has been extended.
 - An administrator may extend a report once, by recording a reason and a new review date no more than 30 days ahead. A report cannot be extended a second time.
 - Expired reports are removed by scheduled cleanup. Private files, if any, are deleted through a retry queue.
-- Backups, hosting logs and the audit log keep their own retention periods, which are OWNER TO CONFIRM.
+- Proposed, awaiting owner approval: removed reports keep no report text and are deleted from the record after 12 months; audit records are kept for 24 months. Backups and hosting logs follow the provider settings stated below, once confirmed.
 
 ## Who can see it
 - Only staff with access to the workspace a report belongs to can read it: reviewers and experts assigned to it, and administrators of that workspace.
 - A public update is published only after a reviewer has approved it. It includes only the approved summary, not report text.
 
 ## Sharing
-- We do not sell your data. This is the owner's commitment.
+- We do not sell your data.
 - We do not send report text to any AI service.
-- Hosting providers (Cloudflare and Neon) process data on our behalf. OWNER TO CONFIRM: the exact processor agreements.
+- Hosting providers process data on our behalf under their data processing agreements: Cloudflare (https://www.cloudflare.com/cloudflare-customer-dpa/) and Neon (https://neon.tech/dpa).
 
 ## Your rights
-Under the GDPR you have the right to access your data, to have it corrected or erased, to restrict or object to its processing, to receive a copy in a portable form, and to complain to a supervisory authority. In Italy that authority is the Garante per la protezione dei dati personali.
-To use these rights, use your private code where the platform allows it (for example, to request removal), or write to the privacy contact above. We may need to confirm that a request relates to your report, so we will ask for your private code.
+Under the GDPR you have the right to access your data, to have it corrected or erased, to restrict its processing, to object to processing based on legitimate interest, to receive a copy in a portable form, and to complain to a supervisory authority. In Italy that authority is the Garante per la protezione dei dati personali.
+To use these rights, use your private code where the platform allows it (for example, to request removal), or write to arshahem@gmail.com. We may need to confirm that a request relates to your report, so we will ask for your private code.
 
 ## Your choices
 - You can ask for a report to be removed using your private code.
@@ -53,4 +53,4 @@ To use these rights, use your private code where the platform allows it (for exa
 - Reports are read by the owner and by any reviewers or experts the owner has invited to a workspace. No response time is guaranteed.
 
 ## Changes
-OWNER TO CONFIRM: how and when users are told about changes to this notice.
+Changes are published on this site with a new date. Where a change affects how existing reports are used, the existing reporter cannot be contacted; the notice will say so.

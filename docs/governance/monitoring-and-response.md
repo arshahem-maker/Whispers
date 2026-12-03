@@ -26,7 +26,7 @@ The platform is not an emergency service. A person in immediate danger must cont
 If an incident affects data or safety, the owner turns real intake off in the reviewer workspace, records what happened in the audit log, and decides what to do next. Turning intake off stops new submissions; it does not delete existing reports.
 
 ## Records
-Every staff action is written to the audit log. The audit-log retention period is OWNER TO CONFIRM.
+Every staff action is written to the audit log. The audit log is proposed to be kept for 24 months, awaiting owner approval (see retention-defaults.md).
 
 ## When this changes
 This procedure will be replaced when a partner organisation takes over monitoring, or when the owner commits to response times. Neither change is made by editing this file alone; the published notice must change first.
