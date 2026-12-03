@@ -1,47 +1,56 @@
 # Privacy notice (DRAFT, NOT FOR PUBLICATION)
 
-This draft describes what the connected Whispers service does, based on the code as of 3 December 2026. It must not be published until the owner confirms the OWNER TO CONFIRM items and a qualified legal review has been completed. This document is not a legal determination.
+Based on the code as of 3 December 2026. Not for publication until the OWNER TO CONFIRM items are filled in and a qualified legal review is complete. This draft is not a legal determination.
 
-## Who is responsible
-Operator: OWNER TO CONFIRM (legal entity). Responsible person: Arsh Ahmed.
-Privacy contact: OWNER TO CONFIRM.
+## Who is responsible for your data
+Arsh Ahmed, an individual based in Milan, Italy, operates the Whispers service and is the data controller.
+Privacy contact: OWNER TO CONFIRM (a monitored address you choose to publish).
 
 ## What we collect when you send a report
 - The report text you write (10 to 2,000 characters).
 - A category, how you know about the event, a country (Ukraine, Chad, other, or not shared), an area identifier (up to 60 characters), a time bucket, and optional impact tags.
-- Whether you allow a short public summary (you choose).
-- A confirmation that you have read the notice.
-- A private code that you use to return to your report. The code is generated in your browser. Only a one-way hash of it (SHA-256) is stored, never the code itself.
+- Whether you allow a short public summary. You choose this.
+- A confirmation that you have read this notice.
+- A private code, generated in your browser, that lets you return to your report. Only a one-way hash of the code (SHA-256) is stored, never the code itself.
 
-We do not collect your name or contact details through the report form. Do not put them in the text. The citizen interface does not offer photo upload in the connected build, and photos cannot be attached to partner-demo reports. The server has a photo upload path for existing reports; if that path is exposed to citizens, this notice must be updated first. Voice reporting is not available.
+We do not ask for your name or contact details. Please do not put them in the report text. The citizen interface does not offer photo upload in the connected build, and photos cannot be attached to partner-demo reports. The server has a photo upload path for existing reports; if that path is ever exposed to citizens, this notice will be updated before it is.
+
+## Why and on what basis we use it
+Purpose: to receive, keep, and review reports so that reviewed information can be published in a form that does not expose sources.
+Legal basis under the GDPR: OWNER TO CONFIRM after legal review. The options are consent (given by your confirmation) or legitimate interest. Only one may be stated.
 
 ## Where it is kept
-- The app runs on Cloudflare Workers.
+- The application runs on Cloudflare Workers.
 - Reports, staff records and audit records are stored in a Neon Postgres database. The staging database is in the EU (Frankfurt). The production location is OWNER TO CONFIRM.
 - Staff sign in through Neon Auth.
 
 ## How long we keep it
 - A report expires 30 days after it is submitted, unless it has been extended.
-- An administrator may extend a report once, by recording a reason and a new review date no more than 30 days ahead. A report cannot be extended a second time (migration 0015).
+- An administrator may extend a report once, by recording a reason and a new review date no more than 30 days ahead. A report cannot be extended a second time.
 - Expired reports are removed by scheduled cleanup. Private files, if any, are deleted through a retry queue.
-- Backups and hosting logs keep their own retention periods, which are OWNER TO CONFIRM.
+- Backups, hosting logs and the audit log keep their own retention periods, which are OWNER TO CONFIRM.
 
 ## Who can see it
-- Only staff with access to the workspace the report belongs to can read it: reviewers and experts assigned to it, and administrators of that workspace.
-- We publish a public update only after a reviewer has approved it. Public updates do not include report text beyond the approved summary.
+- Only staff with access to the workspace a report belongs to can read it: reviewers and experts assigned to it, and administrators of that workspace.
+- A public update is published only after a reviewer has approved it. It includes only the approved summary, not report text.
+
+## Sharing
+- We do not sell your data. This is the owner's commitment.
+- We do not send report text to any AI service.
+- Hosting providers (Cloudflare and Neon) process data on our behalf. OWNER TO CONFIRM: the exact processor agreements.
+
+## Your rights
+Under the GDPR you have the right to access your data, to have it corrected or erased, to restrict or object to its processing, to receive a copy in a portable form, and to complain to a supervisory authority. In Italy that authority is the Garante per la protezione dei dati personali.
+To use these rights, use your private code where the platform allows it (for example, to request removal), or write to the privacy contact above. We may need to confirm that a request relates to your report, so we will ask for your private code.
 
 ## Your choices
 - You can ask for a report to be removed using your private code.
 - You can choose whether a short summary may be published.
 - You do not have to give a name.
 
-## What we do not do
-- OWNER TO CONFIRM: we do not sell your data.
-- We do not use your report text with any AI service. Automated processing of reports is not part of the current service.
-- We do not respond to emergencies. The platform is not an emergency service.
-
-## Legal basis and rights
-OWNER TO CONFIRM after legal review. Where data protection law applies, this section must describe the legal basis for processing and the rights available to you, and how to exercise them.
+## What this service is not
+- It is not an emergency service. If you are in immediate danger, contact your local emergency number. In Italy and across the EU that is 112.
+- Reports are read by the owner and by any reviewers or experts the owner has invited to a workspace. No response time is guaranteed.
 
 ## Changes
-OWNER TO CONFIRM: how and when users are told about changes.
+OWNER TO CONFIRM: how and when users are told about changes to this notice.
