@@ -20,15 +20,15 @@ Status checked 26 November 2026. This roadmap describes the maintained `staging/
 
 1. Keep user-facing language accurate for each mode: the owner-run browser demo, one-account restricted real-information staging, and any future organization-backed release.
 2. Add partner-evaluation information that does not invite the public to submit cases or collect sensitive details.
-3. Publish a complete privacy notice only after the real operator, data flows, retention, hosting, sharing, and applicable legal basis have been confirmed.
+3. Privacy notice drafted in `docs/governance/privacy-notice-draft.md` (responsible: Arsh Ahmed). It stays unpublished until the OWNER TO CONFIRM items are filled in and a qualified legal review is complete.
 4. Add a narrow Content Security Policy and remove inline-script allowances when the framework supports safe per-response nonces.
 5. Add isolated synthetic end-to-end checks for submission, reviewer scoping, removal, scheduled expiry, and restore. Never use real case information as test data.
 6. Keep CI and test results tied to the exact current commit. Distinguish the owner-run synthetic browser flow from the Neon-backed staging service; do not describe staging as open public or organization-backed operations.
 
 ## Work requiring a responsible human or external account
 
-1. Confirm the legal operator and legal form, public contact for privacy requests, and who is accountable for the service.
-2. Before expanding beyond the one-account staging path, an accountable operator or organization must decide who monitors reports, how quickly, what action is possible, and what escalation and incident procedures apply. Staging has no response operation and is not open for other people to submit.
+1. Legal operator record drafted in `docs/governance/operator-and-responsibility.md` (responsible: Arsh Ahmed). Legal entity, legal form, country, and the privacy contact remain OWNER TO CONFIRM.
+2. Monitoring and response procedure drafted in `docs/governance/monitoring-and-response.md` (responsible: Arsh Ahmed). Who checks reports, how often, cover arrangements, and the emergency route remain OWNER TO CONFIRM. Staging has no response operation and is not open for other people to submit.
 3. Owner decision, 3 December 2026: independent legal/privacy, safeguarding, security and operational reviews, the named-operator requirement and the two-independent-reviewer requirement are no longer needed before real intake. Machine translation of the interface needs no human review. The release gate in `src/integrations/neon/live-intake.server.ts` now requires only the server enable flag and an administrator's switch. Intake stays closed by default because the flag is off in `neon.ts`.
 4. Decide whether the product requires verified accounts, anonymous intake, or organization-managed access. Build and test the selected model before expanding the tester allowlist.
 5. Rotate the Google OAuth client secret that was shared in conversation history, update the Neon Auth provider, and confirm sign-in still works. Credential entry and final submission must be completed by the account owner in Google/Neon settings.
