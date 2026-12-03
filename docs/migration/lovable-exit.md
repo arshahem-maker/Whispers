@@ -130,3 +130,18 @@ the audit rows and the one staff invitation still need a reviewed decision.
 4. **Voice upload:** no consent gating or moderation required before launch.
 5. **AGENTS.md:** updated to match. Both features stay marked unavailable until
    they are built and verified.
+
+## 7. Completion record (3 December 2026)
+
+- **Lovable project deleted.** Its ID `845256d6-…` now returns `404 project_not_found`, and the workspace lists no project for "whispers". The owner also deleted the Lovable account and app.
+- **Lovable database deleted with the project.** Before deletion, the 11 legacy audit rows were removed after checking that nothing on Neon reads them. The remaining staff invitation and `user_roles` row went with the project, at the owner's decision.
+- **GitHub connection:** no longer applicable, since the project is gone.
+- **Archive:** the two Lovable planning documents are kept in `docs/archive/lovable/`.
+- **Supabase:** no longer running, since it belonged to the deleted Lovable project. Any Supabase project outside Lovable should be checked separately.
+
+Lovable exit is complete. The remaining work is intake opening and the Google Cloud billing controls, recorded in section 8.
+
+## 8. Remaining work
+
+1. **Open real intake** (owner decision required; see the PR that withdrew the review requirements). Still needed before opening: the monitoring and response owner, the privacy notice and legal operator from the roadmap, and the explicit flag and switch.
+2. **Google Cloud billing controls** for translation: a budget alert and an API quota limit, set in the Google Cloud console by the owner.
