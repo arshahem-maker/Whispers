@@ -6,17 +6,17 @@
   "compatibility_flags": ["nodejs_compat"],
   "no_bundle": true,
 
-  // Environment variables (these bind to process.env in the worker)
+  // Plain variables. Nothing in the source reads ENVIRONMENT; it is informational.
   "vars": {
     "ENVIRONMENT": "production"
   },
 
-  // Note: Sensitive environment variables should be set in Cloudflare dashboard:
-  // - DATABASE_URL (Neon connection string)
-  // - WHISPERS_LIVE_INTAKE_ENABLED (gates live intake)
-  // - NEON_AUTH_BASE_URL (Neon Auth service URL)
-  // - NEON_AUTH_JWKS_URL (JWKS endpoint for auth verification)
-  // - SENTRY_DSN (optional - error tracking)
+  // Worker secrets, set in the Cloudflare dashboard or with `wrangler secret put`:
+  // AWS_ACCESS_KEY_ID, AWS_ENDPOINT_URL_S3, AWS_REGION, AWS_SECRET_ACCESS_KEY,
+  // DATABASE_URL, NEON_AUTH_BASE_URL, NEON_AUTH_JWKS_URL, WHISPERS_BACKEND_SECRET,
+  // WHISPERS_BACKEND_URL, WHISPERS_PILOT_BACKEND.
+  // Intake and partner-demo flags live on the Neon backend (neon.ts), not on this Worker.
+  // No error tracker is configured.
 
   "rules": [
     {
@@ -28,12 +28,10 @@
     "binding": "ASSETS",
     "directory": ".output/public"
   },
+  // This Worker has no scheduled handler. Retention runs hourly from the Neon
+  // trigger "whispers-retention" on the backend. An empty list removes any
+  // schedule left over from earlier deploys.
   "triggers": {
-    "crons": [
-      // Cleanup retention policy: remove deleted/revoked reports older than 12 months
-      "0 2 * * *",
-      // Cleanup audit logs: remove logs older than 24 months
-      "0 3 * * *"
-    ]
+    "crons": []
   }
 }
