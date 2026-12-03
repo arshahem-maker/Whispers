@@ -11,6 +11,13 @@
  * npm install -g k6
  * or
  * brew install k6
+ *
+ * Before running:
+ * 1. Start dev server: npm run dev
+ * 2. Run test: k6 run scripts/load-test.k6.js
+ *
+ * OR target staging/production:
+ * k6 run -e BASE_URL=https://staging-url scripts/load-test.k6.js
  */
 
 import http from "k6/http";
@@ -29,7 +36,8 @@ export const options = {
   },
 };
 
-const BASE_URL = __ENV.BASE_URL || "http://localhost:3000";
+// Default to common Vite dev ports. Customize with: k6 run -e BASE_URL=http://localhost:5174 ...
+const BASE_URL = __ENV.BASE_URL || "http://localhost:5174";
 
 export default function () {
   // Test 1: Health check / home page
@@ -60,15 +68,29 @@ export default function () {
 /**
  * Usage:
  *
- * # Run with default 50 concurrent users
+ * # Prerequisites: start dev server in another terminal
+ * npm run dev
+ *
+ * # Then run load test (uses default http://localhost:5174)
  * k6 run scripts/load-test.k6.js
  *
- * # Run against production (use with caution)
- * k6 run -e BASE_URL=https://whispers.example.com scripts/load-test.k6.js
+ * # Run against specific port (if dev server on different port)
+ * k6 run -e BASE_URL=http://localhost:3000 scripts/load-test.k6.js
+ *
+ * # Run against staging
+ * k6 run -e BASE_URL=https://staging-neon-whispers-neon-pilot.whispers-by-arsh.workers.dev scripts/load-test.k6.js
+ *
+ * # Run against production (use with caution - only during low traffic)
+ * k6 run -e BASE_URL=https://whispers-production-url scripts/load-test.k6.js
  *
  * # Run with custom VU and duration
  * k6 run --vus 100 --duration 10m scripts/load-test.k6.js
  *
  * # Generate HTML report
  * k6 run --out=html=results.html scripts/load-test.k6.js
+ *
+ * # Troubleshooting:
+ * - "connection refused": Dev server not running. Run: npm run dev
+ * - Port 5174 in use: Check netstat or start dev server on another port
+ * - High latency: Check if server is under load; reduce concurrent users
  */
