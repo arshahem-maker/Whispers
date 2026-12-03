@@ -160,5 +160,5 @@ BEGIN
      RAISE EXCEPTION 'Retention deleted a report or audit row it should keep';
    END IF;
  END;
-END $;
+END $$;
 ROLLBACK;
