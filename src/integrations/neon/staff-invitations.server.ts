@@ -73,10 +73,6 @@ export async function manageNeonInvitations({ issuer, subject }: Identity, comma
 
     if (command.action === "release_review") {
       if (!releaseAdmin) return null;
-      const [operator] = await sql<{ operator_user_id: string | null }[]>`
-        select operator_user_id from public.whispers_release where id='pilot'
-      `;
-      if (operator?.operator_user_id === admin.id) throw new Error("The named operator cannot record their own release review.");
       const [review] = await sql<{ id: string }[]>`
         insert into public.whispers_release_reviews (kind,reference,reviewer_id)
         values (${command.kind},${command.reference},${admin.id}) returning id
@@ -98,19 +94,13 @@ export async function manageNeonInvitations({ issuer, subject }: Identity, comma
       if (!releaseAdmin) return null;
       if (command.enabled) {
         const readiness = await liveIntakeReadiness();
-        if (!readiness.ready) throw new Error("Real intake is not ready. Complete the operator and independent review gates first.");
-        const [operator] = await sql<{ operator_user_id: string | null }[]>`
-          select operator_user_id from public.whispers_release where id='pilot'
-        `;
-        if (operator?.operator_user_id === admin.id) {
-          throw new Error("The named operator cannot activate real intake.");
-        }
+        if (!readiness.ready) throw new Error("Real intake is not ready. The server enable flag must be set first.");
       }
-      const [updated] = await sql<{ id: string }[]>`
-        update public.whispers_release set live_intake=${command.enabled}, reviewed_at=now()
-        where id='pilot' returning id
+      await sql`
+        insert into public.whispers_release (id, live_intake, reviewed_at)
+        values ('pilot', ${command.enabled}, now())
+        on conflict (id) do update set live_intake=excluded.live_intake, reviewed_at=excluded.reviewed_at
       `;
-      if (!updated) throw new Error("Save the named operator before changing intake mode.");
       await sql`insert into public.whispers_audit(actor_id,action,workspace)
         values (${admin.id},${command.enabled ? 'enable_live_intake' : 'disable_live_intake'},'general')`;
     } else if (command.action === "staff_role") {
