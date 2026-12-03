@@ -148,12 +148,6 @@ interface InvitationAdminData {
 const releaseGateLabels: Record<string, string> = {
   server_enable_flag: "explicit server enablement",
   release_state_unavailable: "available release records",
-  named_operator: "named operator and contact",
-  security: "security review",
-  legal: "legal and privacy review",
-  safeguarding: "safeguarding review",
-  operations: "operational review",
-  two_independent_reviewers: "two independent reviewers who are not the operator",
 };
 
 function NeonInvitationAdmin() {
@@ -250,10 +244,10 @@ function NeonInvitationAdmin() {
     </details>}
     {data.releaseReviews && <details className="grid gap-2">
       <summary>Release reviews</summary>
-      <p>These release reviews apply before broad real-world intake. The connected workspace uses live Neon services, but that does not by itself mean the intake is open or monitored. Record only reviews that actually happened; a reference string or account entry does not prove independent review. Full operational release still requires all four review areas, two reviewers who are not the named operator, an explicit server setting, and activation by a different administrator.</p>
+      <p>Real intake needs the server enable flag and an administrator to switch it on here. Operator details and review records are optional and do not gate intake. Record a review only when it actually happened. The connected workspace uses live Neon services, but that does not by itself mean the intake is open or monitored.</p>
       <p role="status">{data.readiness?.partnerDemo
         ? "Real-information partner intake is enabled for the single allowlisted account. The full release gate remains off."
-        : `Real intake: ${data.readiness?.enabled ? "active" : "off"}. ${data.readiness?.missing.length ? `Still required: ${data.readiness.missing.map(gate => releaseGateLabels[gate] ?? gate).join(", ")}.` : "Release prerequisites are recorded."}`}</p>
+        : `Real intake: ${data.readiness?.enabled ? "active" : "off"}. ${data.readiness?.missing.length ? `Still required: ${data.readiness.missing.map(gate => releaseGateLabels[gate] ?? gate).join(", ")}.` : "The server enable flag is set."}`}</p>
       {data.readiness?.partnerDemo && <p className="hint">This demo mode is not monitored, does not provide a response, disables photos and public sharing, and is blocked on production databases.</p>}
       <p className="hint">Named operator: {data.release?.operator_name || "not set"}{data.release?.operator_contact ? ` · ${data.release.operator_contact}` : ""}</p>
       <form className="grid gap-2" onSubmit={event => {
@@ -268,7 +262,7 @@ function NeonInvitationAdmin() {
         <Button type="submit" disabled={busy}>Save operator (keeps intake off)</Button>
       </form>
       <ul>{releaseReviewKinds.map(kind => <li key={kind}>
-        {kind}: {data.releaseReviews?.some(review => review.kind === kind) ? "Recorded" : "Pending"}
+        {kind}: {data.releaseReviews?.some(review => review.kind === kind) ? "Recorded" : "Not recorded"}
       </li>)}</ul>
       {data.releaseReviews?.map(review => <p className="hint break-all" key={`${review.kind}-${review.reviewer_id}-${review.reviewed_at}`}>{review.kind} · reviewer {review.reviewer_id} · {review.reference}</p>)}
       <form className="grid gap-2" onSubmit={event => {
@@ -288,7 +282,7 @@ function NeonInvitationAdmin() {
         <Button type="submit" disabled={busy}>Record review</Button>
       </form>
       {!data.readiness?.partnerDemo && <Button variant={data.release?.live_intake ? "destructive" : "secondary"} disabled={busy || (!data.release?.live_intake && !data.readiness?.ready)} onClick={() => void update({ action: "live_intake", enabled: !data.release?.live_intake })}>
-        {data.release?.live_intake ? "Turn real intake off" : "Enable real intake after all gates"}
+        {data.release?.live_intake ? "Turn real intake off" : "Enable real intake"}
       </Button>}
     </details>}
     {data.invitations.map(invitation => {
