@@ -131,5 +131,34 @@ BEGIN
      RAISE EXCEPTION 'Cleanup functions did not delete old records';
    END IF;
  END;
+
+ -- 12-month and 24-month retention cases that must be kept
+ DECLARE kept_pending uuid; kept_request uuid; kept_recent uuid;
+ BEGIN
+   kept_pending := gen_random_uuid();
+   INSERT INTO whispers_reports(id,workspace,code_hash,idempotency_key,payload_hash,body,revoked_at)
+     VALUES (kept_pending,'ua',repeat('e',64),'pending-cleanup-test',repeat('f',64),'{"fictional":true}', now() - interval '13 months');
+   INSERT INTO whispers_media_cleanup(report_id) VALUES (kept_pending);
+
+   kept_request := gen_random_uuid();
+   INSERT INTO whispers_reports(id,workspace,code_hash,idempotency_key,payload_hash,body,removal_requested_at)
+     VALUES (kept_request,'ua',repeat('1',64),'request-only-test',repeat('3',64),'{"fictional":true}', now() - interval '13 months');
+
+   kept_recent := gen_random_uuid();
+   INSERT INTO whispers_reports(id,workspace,code_hash,idempotency_key,payload_hash,body,revoked_at)
+     VALUES (kept_recent,'ua',repeat('2',64),'recent-revoke-test',repeat('4',64),'{"fictional":true}', now() - interval '1 month');
+   INSERT INTO whispers_audit(actor_id,action,workspace,target_id,at)
+     VALUES (actor,'extend','ua',kept_recent, now() - interval '1 month');
+
+   PERFORM whispers_cleanup_removed_reports();
+   PERFORM whispers_cleanup_audit_logs();
+
+   IF NOT EXISTS(SELECT 1 FROM whispers_reports WHERE id=kept_pending)
+      OR NOT EXISTS(SELECT 1 FROM whispers_reports WHERE id=kept_request)
+      OR NOT EXISTS(SELECT 1 FROM whispers_reports WHERE id=kept_recent)
+      OR NOT EXISTS(SELECT 1 FROM whispers_audit WHERE target_id=kept_recent) THEN
+     RAISE EXCEPTION 'Retention deleted a report or audit row it should keep';
+   END IF;
+ END;
 END $$;
 ROLLBACK;
