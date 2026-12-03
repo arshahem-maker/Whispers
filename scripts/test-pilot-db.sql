@@ -67,8 +67,16 @@ BEGIN
  IF NOT EXISTS (SELECT 1 FROM whispers_public_updates WHERE id=update_id AND NOT withdrawn) THEN
    RAISE EXCEPTION 'Approved fictional update was not visible';
  END IF;
- IF NOT whispers_extend_retention(report_id,actor,now()+interval '5 days','Fictional test')
-    OR NOT whispers_request_removal(report_id) OR NOT whispers_request_removal(report_id) THEN
+ IF NOT whispers_extend_retention(report_id,actor,now()+interval '5 days','Fictional test') THEN
+   RAISE EXCEPTION 'First retention extension was not recorded';
+ END IF;
+ BEGIN
+   PERFORM whispers_extend_retention(report_id,actor,now()+interval '10 days','Second extension');
+   RAISE EXCEPTION 'Expected a second extension to be refused';
+ EXCEPTION WHEN raise_exception THEN
+   IF SQLERRM <> 'Report has already been extended once' THEN RAISE; END IF;
+ END;
+ IF NOT whispers_request_removal(report_id) OR NOT whispers_request_removal(report_id) THEN
    RAISE EXCEPTION 'Retention or removal did not record the expected outcome';
  END IF;
  IF (SELECT count(*) FROM whispers_audit WHERE action='removal_requested' AND target_id=report_id) <> 1 THEN

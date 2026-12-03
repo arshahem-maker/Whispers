@@ -13,7 +13,7 @@ Privacy contact: OWNER TO CONFIRM.
 - A confirmation that you have read the notice.
 - A private code that you use to return to your report. The code is generated in your browser. Only a one-way hash of it (SHA-256) is stored, never the code itself.
 
-We do not collect your name or contact details through the report form. Do not put them in the text. Photos are not accepted in the connected pilot. Voice reporting is not available.
+We do not collect your name or contact details through the report form. Do not put them in the text. The citizen interface does not offer photo upload in the connected build, and photos cannot be attached to partner-demo reports. The server has a photo upload path for existing reports; if that path is exposed to citizens, this notice must be updated first. Voice reporting is not available.
 
 ## Where it is kept
 - The app runs on Cloudflare Workers.
@@ -22,7 +22,7 @@ We do not collect your name or contact details through the report form. Do not p
 
 ## How long we keep it
 - A report expires 30 days after it is submitted, unless it has been extended.
-- An administrator may extend a report by recording a reason and a new review date no more than 30 days ahead. The code does not currently limit extensions to one. OWNER TO CONFIRM whether a limit applies, and state it here.
+- An administrator may extend a report once, by recording a reason and a new review date no more than 30 days ahead. A report cannot be extended a second time (migration 0015).
 - Expired reports are removed by scheduled cleanup. Private files, if any, are deleted through a retry queue.
 - Backups and hosting logs keep their own retention periods, which are OWNER TO CONFIRM.
 
