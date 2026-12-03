@@ -1,33 +1,32 @@
 # Monitoring and response procedure
 
-Status: DRAFT. Times and staffing are OWNER TO CONFIRM values. Do not treat any target as a commitment until the owner confirms it.
+Status: describes how the service actually runs today, as confirmed by the owner on 3 December 2026. It makes no response-time promise.
 
-Responsible person: Arsh Ahmed (project owner).
+Responsible person: Arsh Ahmed.
 
-## What is monitored
-- Newly submitted reports in each workspace (ua, td, general).
-- Reports with the removal request flag set.
+## Who looks at reports
+The owner, and any reviewers or experts the owner has invited to a workspace. There is no shift, cover, or on-call arrangement.
+
+## What is checked
+- New reports in each workspace (ua, td, general).
+- Removal requests on reports.
 - Expert and reviewer requests.
-- Service failures reported by the health checks and the retention job.
+- Retention and cleanup failures, which show up in the admin workspace.
 
-## Who looks, and how often
-| Task | Who | Frequency |
-|---|---|---|
-| Check new reports | OWNER TO CONFIRM | OWNER TO CONFIRM |
-| Check removal requests | OWNER TO CONFIRM | OWNER TO CONFIRM |
-| Check retention and cleanup failures | OWNER TO CONFIRM | OWNER TO CONFIRM |
-| Cover when unavailable | OWNER TO CONFIRM | OWNER TO CONFIRM |
+## Response times
+None are guaranteed. Reports are read when the owner is able to check them. Published text must say this, and must not promise a time.
 
-## What can be done
-The system can: record a review, assign a report to a reviewer or expert, request a removal, extend retention once with a recorded reason, and publish a reviewed update. It cannot contact a person outside the platform, and it cannot take action in the physical world.
+## What the system can do
+Record a review, assign a report to a reviewer or expert, process a removal request, extend a report once with a recorded reason, and publish a reviewed update. It cannot contact anyone outside the platform.
 
-## Escalation
-1. A report that describes an immediate threat to life: OWNER TO CONFIRM the emergency route. The platform is not an emergency service and must say so to users.
-2. A suspected data exposure or security incident: stop intake by turning the intake switch off, record the incident, and inform the owner.
-3. A removal request: process it per the removal path in the reviewer workspace. Removal is not optional once requested.
+## Emergencies
+The platform is not an emergency service. A person in immediate danger must contact their local emergency number. In Italy and across the EU that is 112.
+
+## Turning intake off
+If an incident affects data or safety, the owner turns real intake off in the reviewer workspace, records what happened in the audit log, and decides what to do next. Turning intake off stops new submissions; it does not delete existing reports.
 
 ## Records
-Every staff action is written to the audit log. The audit log retention period is OWNER TO CONFIRM.
+Every staff action is written to the audit log. The audit-log retention period is OWNER TO CONFIRM.
 
-## Limits
-This procedure does not provide a response service to people in danger. Users are told this in the help text, and intake must not be described as an emergency or response service.
+## When this changes
+This procedure will be replaced when a partner organisation takes over monitoring, or when the owner commits to response times. Neither change is made by editing this file alone; the published notice must change first.
