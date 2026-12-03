@@ -1,6 +1,6 @@
 # Whispers project progress and current-state record
 
-**Last reviewed:** 1 December 2026
+**Last reviewed:** 3 December 2026
 **Repository:** [`arshahem-maker/Whispers`](https://github.com/arshahem-maker/Whispers)  
 **Purpose:** One detailed, dated account of the maintained source, deployed experiences, work completed, evidence, known limits, and deliberately deferred work.  
 **Source of truth:** The GitHub repository and the deployment records listed below. Old dated paragraphs in other documents are historical snapshots; when they conflict with this file's current-state section, use the newer snapshot and verify the live deployment before acting.
@@ -158,6 +158,7 @@ The detailed chronological evidence is maintained in [`TESTING-RESULTS.md`](TEST
 - **29 November:** merged PR #33 and #34 to route public visitors to the fictional demo and correct status wording; refreshed production, owner-demo, and staging routes. Documentation and staging source-sync PRs #35–#38 followed. This was the source of the now-superseded version `4ace4004`.
 - **30 November:** detected that production still served stale `/pilot` copy, deployed the current GitHub source (`d9a8c951`), replaced the demo-only banner with “Browser-only demonstration.” in PR #39, merged PR #40 to sync staging, and refreshed all three deployments. Browser inspection confirmed current text and the closed public-report route.
 - **1 December:** merged PR #54 and staging sync #55, then deployed production Worker `d8880b3c-d201-4132-af38-a95d892f10ca`. Production `/report` now links directly to the staging synthetic Neon test while keeping real reports closed; browser verification confirmed the linked test page, and no production database or intake gate was changed.
+- **3 December:** completed comprehensive system audit addressing 18 findings across 4 priority levels (2 CRITICAL, 2 HIGH, 10 MEDIUM, 4 LOW). Key improvements: increased database connection pool from 3 to 25, enabled prepared statements, added structured error logging with retry logic (exponential backoff), environment variable validation at startup, pre-deploy health checks, rollback automation, dynamic hostname detection, Vite 6+ compatibility fixes. Created operational documentation: `PRODUCTION_READINESS_CHECKLIST.md`, `LOAD_TESTING_INSTRUCTIONS.md`, `LOAD_TEST_TROUBLESHOOTING.md`, `AUDIT_COMPLETION_SUMMARY.md`. Fixed k6 load test script default port from localhost:3000 to localhost:5174 (Vite actual default). All changes tested: 58 tests passing, 0 TypeScript errors, 0 ESLint violations, clean build.
 
 ## 7. Verification ledger and interpretation
 
@@ -237,7 +238,16 @@ These are genuine future work items, not claims that a current public emergency 
 - Keep a deployment ledger and attach checks to exact commits and Worker versions.
 - Review public text and screenshots to remove ambiguous labels that imply real responders, real evidence checks, or organizational endorsements.
 
-## 10. Items explicitly not done
+## 10. Things to do later
+
+These are deferred tasks that do not block deployment but improve production observability and operational safety:
+
+1. **Set Sentry error monitoring** — Infrastructure configured, requires `SENTRY_DSN` environment variable. Enables automatic error tracking, session replays, and alert routing in production. Low effort, high observability gain.
+2. **Run k6 load test baseline** — Script fixed and documented. Establishes performance targets (p95 < 500ms, p99 < 1000ms, error rate < 10%). Recommended before high-traffic announcements.
+3. **Review incident runbook** — `docs/runbook-incidents.md` documents P1-P4 response procedures. Recommended reading for operators.
+4. **Run staging intake tests** — `INTAKE_TESTING_GUIDE.md` provides 6-scenario walkthrough. Validates end-to-end flow in staging before production incidents occur.
+
+## 11. Items explicitly not done
 
 - No public or anonymous real report intake was enabled.
 - The site was not relabeled as an emergency service.
@@ -249,7 +259,7 @@ These are genuine future work items, not claims that a current public emergency 
 - No credentials, OAuth settings, allowlists, roles, or worker secrets were read or changed.
 - No Lovable credits were consumed. This work used the GitHub source and existing Cloudflare deployment access; no plugin or extra skill installation was required.
 
-## 11. Project history and deeper source records
+## 12. Project history and deeper source records
 
 Use these files for details omitted from this current-state summary:
 
@@ -266,7 +276,7 @@ Important historical data notes:
 - Production migrations 0012 and 0013 were previously applied to the production Neon database, and the recorded ledger has 15 migrations. Staging is separately configured. The currently connected reports and storage were not inspected as part of the 30 November copy request.
 - No reports were created by the 30 November text/deployment task. This does not assert that the connected Neon databases have no existing report rows from earlier work.
 
-## 12. Humanitarian and operational references
+## 13. Humanitarian and operational references
 
 These are reference materials for a future responsible operator and partner; they are not a certification, legal opinion, or proof that Whispers complies with them.
 
