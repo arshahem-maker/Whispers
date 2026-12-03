@@ -1,42 +1,31 @@
 import { neonDatabase } from "./database.server";
-import { withRetry, logDatabaseError } from "./error-logging.server";
+import { logDatabaseError } from "./error-logging.server";
 
-/**
- * Extract Neon database hostname from connection string dynamically.
- * Handles both pooled and unpooled connection strings.
- */
-function getNeonDatabaseHost(): string | null {
+// Exact hosts only. This list must match scripts/staging-target.mjs. A substring
+// test is not safe: Neon hostnames never contain "production", so a loose match
+// would also accept the production database.
+const stagingDatabaseHosts = new Set([
+  "ep-blue-thunder-bgfcd7v8.c-9.eu-central-1.aws.neon.tech",
+  "ep-blue-thunder-bgfcd7v8-pooler.c-9.eu-central-1.aws.neon.tech",
+]);
+
+// Returns only the hostname. The connection string itself is never logged.
+function configuredDatabaseHost(): string | undefined {
+  const connection = process.env["DATABASE_URL"] ?? process.env["DATABASE_URL_UNPOOLED"];
+  if (!connection) return undefined;
   try {
-    const connectionString = process.env["DATABASE_URL"] ?? process.env["DATABASE_URL_UNPOOLED"];
-    if (!connectionString) return null;
-    return new URL(connectionString).hostname;
-  } catch (error) {
-    logDatabaseError(
-      error instanceof Error ? error : new Error("Failed to parse connection string"),
-      "get_neon_host"
-    );
-    return null;
+    return new URL(connection).hostname;
+  } catch {
+    return undefined;
   }
-}
-
-/**
- * Detect if we're running on staging by checking the connection string.
- * This is more robust than hardcoded hostnames.
- */
-function isStagingEnvironment(): boolean {
-  const host = getNeonDatabaseHost();
-  if (!host) return false;
-
-  // Neon staging hosts typically have this pattern
-  return host.includes("eu-central-1.aws.neon.tech") && !host.includes("production");
 }
 
 export function partnerDemoRealIntakeEnabled() {
   if (process.env["WHISPERS_PARTNER_DEMO_REAL_INTAKE_ENABLED"] !== "true") return false;
   const testers = (process.env["WHISPERS_PILOT_TESTER_IDS"] ?? "").split(",").map((id) => id.trim()).filter(Boolean);
   if (testers.length !== 1) return false;
-
-  return isStagingEnvironment();
+  const host = configuredDatabaseHost();
+  return host !== undefined && stagingDatabaseHosts.has(host);
 }
 
 interface ReleaseRow {
@@ -57,38 +46,28 @@ export async function liveIntakeReadiness() {
   }
 
   try {
-    return await withRetry(
-      async () => {
-        return await neonDatabase().begin(async (sql) => {
-          const [release] = await sql<ReleaseRow[]>`
-            select live_intake from public.whispers_release where id='pilot'
-          `;
+    return await neonDatabase().begin(async (sql) => {
+      const [release] = await sql<ReleaseRow[]>`
+        select live_intake from public.whispers_release where id='pilot'
+      `;
 
-          if (!release) {
-            logDatabaseError(
-              "whispers_release row not found",
-              "liveIntakeReadiness",
-              { severity: "warning" }
-            );
-          }
+      if (!release) {
+        logDatabaseError("whispers_release row not found", "liveIntakeReadiness", { severity: "warning" });
+      }
 
-          return {
-            ready: true,
-            enabled: release?.live_intake === true,
-            partnerDemo: partnerDemoRealIntakeEnabled(),
-            missing: [] as string[],
-          };
-        });
-      },
-      3, // max retries
-      100 // base delay ms
-    );
+      return {
+        ready: true,
+        enabled: release?.live_intake === true,
+        partnerDemo: partnerDemoRealIntakeEnabled(),
+        missing: [] as string[],
+      };
+    });
   } catch (error) {
     // Missing schema or unavailable database must never be interpreted as approval.
     logDatabaseError(
-      (error instanceof Error ? error : new Error(String(error))) || new Error("Unknown database error"),
+      error instanceof Error ? error : new Error(String(error)),
       "liveIntakeReadiness_failed",
-      { severity: "critical" }
+      { severity: "critical" },
     );
 
     return {
