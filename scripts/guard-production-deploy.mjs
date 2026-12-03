@@ -1,7 +1,7 @@
-import { exec as execCallback } from "node:child_process";
+import { execFile as execFileCallback } from "node:child_process";
 import { promisify } from "node:util";
 
-const exec = promisify(execCallback);
+const execFile = promisify(execFileCallback);
 
 // Refuses to run a production Worker deploy unless the operator explicitly
 // acknowledges the target. The production Worker name is the same name as the
@@ -20,68 +20,88 @@ if (process.env.WHISPERS_PRODUCTION_DEPLOY_ACK !== requiredAck) {
   process.exit(1);
 }
 
-/**
- * Pre-deploy health checks to verify system is ready
- */
-async function runPreDeployChecks() {
-  console.log("🔍 Running pre-deploy health checks...\n");
+// Worker secrets that production must have before a deploy (names only).
+const requiredSecrets = [
+  "AWS_ACCESS_KEY_ID",
+  "AWS_ENDPOINT_URL_S3",
+  "AWS_REGION",
+  "AWS_SECRET_ACCESS_KEY",
+  "DATABASE_URL",
+  "NEON_AUTH_BASE_URL",
+  "NEON_AUTH_JWKS_URL",
+  "WHISPERS_BACKEND_SECRET",
+  "WHISPERS_BACKEND_URL",
+  "WHISPERS_PILOT_BACKEND",
+];
 
-  const checks = [
-    {
-      name: "Git working tree clean",
-      fn: async () => {
-        const { stdout } = await exec("git status --porcelain");
-        if (stdout.trim()) throw new Error("Working tree has uncommitted changes");
-      },
-    },
-    {
-      name: "TypeScript compilation",
-      fn: async () => {
-        // Note: Adjust if your project uses a different build command
-        const { stdout, stderr } = await exec("npm run typecheck 2>&1 || true");
-        if (stderr && stderr.includes("error")) throw new Error("TypeScript errors found");
-      },
-    },
-    {
-      name: "Environment variables configured",
-      fn: async () => {
-        // Note: DATABASE_URL and WHISPERS_LIVE_INTAKE_ENABLED are stored as Cloudflare
-        // secrets/vars, not local env vars. The --keep-vars flag preserves them during deploy.
-        // This check is a no-op for production but kept for documentation.
-        console.log("   (Cloudflare vars are managed via dashboard)");
-      },
-    },
-    {
-      name: "Recent commits exist",
-      fn: async () => {
-        const { stdout } = await exec("git log --oneline -5");
-        if (!stdout.trim()) throw new Error("No commits found");
-      },
-    },
-  ];
-
-  let passed = 0;
-  let failed = 0;
-
-  for (const check of checks) {
-    try {
-      await check.fn();
-      console.log(`✅ ${check.name}`);
-      passed++;
-    } catch (error) {
-      console.error(`❌ ${check.name}: ${error instanceof Error ? error.message : String(error)}`);
-      failed++;
-    }
-  }
-
-  console.log(`\n${passed}/${checks.length} checks passed\n`);
-
-  if (failed > 0) {
-    console.error("⚠️  Deploy blocked: health checks failed");
-    process.exit(1);
-  }
-
-  console.log("✅ All pre-deploy checks passed. Ready to deploy.\n");
+async function run(command, args) {
+  const { stdout } = await execFile(command, args, { maxBuffer: 10 * 1024 * 1024 });
+  return stdout.trim();
 }
 
-await runPreDeployChecks();
+const checks = [
+  {
+    name: "on main with a clean working tree",
+    fn: async () => {
+      const branch = await run("git", ["rev-parse", "--abbrev-ref", "HEAD"]);
+      if (branch !== "main") throw new Error(`current branch is ${branch}, expected main`);
+      if (await run("git", ["status", "--porcelain"])) throw new Error("working tree has uncommitted changes");
+    },
+  },
+  {
+    name: "HEAD equals origin/main",
+    fn: async () => {
+      await run("git", ["fetch", "--quiet", "origin", "main"]);
+      const head = await run("git", ["rev-parse", "HEAD"]);
+      const remote = await run("git", ["rev-parse", "origin/main"]);
+      if (head !== remote) throw new Error(`HEAD ${head.slice(0, 7)} differs from origin/main ${remote.slice(0, 7)}`);
+    },
+  },
+  {
+    name: "CI passed for HEAD",
+    fn: async () => {
+      const sha = await run("git", ["rev-parse", "HEAD"]);
+      const runs = JSON.parse(await run("gh", [
+        "run", "list", "--commit", sha, "--workflow", "verify.yml", "--json", "status,conclusion,event",
+      ]));
+      const passed = runs.some((r) => r.event === "push" && r.status === "completed" && r.conclusion === "success");
+      if (!passed) throw new Error("no completed, successful push run of verify.yml for this commit");
+    },
+  },
+  {
+    name: "typecheck passes",
+    fn: async () => {
+      await run("npm", ["run", "typecheck"]);
+    },
+  },
+  {
+    name: "production Worker secrets are present (names only)",
+    fn: async () => {
+      const secrets = JSON.parse(await run("npx", [
+        "--yes", "wrangler@4.171.0", "secret", "list", "--config", "wrangler.production.jsonc", "--format", "json",
+      ]));
+      const present = new Set(secrets.map((s) => s.name));
+      const missing = requiredSecrets.filter((name) => !present.has(name));
+      if (missing.length) throw new Error(`missing Worker secrets: ${missing.join(", ")}`);
+    },
+  },
+];
+
+let failed = 0;
+console.log("Pre-deploy checks for whispers-neon-pilot:\n");
+for (const check of checks) {
+  try {
+    await check.fn();
+    console.log(`PASS  ${check.name}`);
+  } catch (error) {
+    failed++;
+    const detail = error instanceof Error ? error.message : String(error);
+    console.error(`FAIL  ${check.name}: ${detail.split("\n")[0]}`);
+  }
+}
+
+if (failed > 0) {
+  console.error(`\nProduction deploy blocked: ${failed} of ${checks.length} checks failed.`);
+  process.exit(1);
+}
+console.log(`\nAll ${checks.length} checks passed. Proceeding with the production deploy.`);
