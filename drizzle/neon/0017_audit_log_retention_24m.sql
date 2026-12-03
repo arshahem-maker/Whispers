@@ -1,10 +1,11 @@
--- Staff audit log: keep for 24 months, then delete
--- This function is called by the retention job to clean up old audit records
+-- Staff audit log: keep 24 months, then delete. The extension rule in 0015 reads
+-- 'extend' rows only for reports that are still active. An extension can reach at
+-- most 30 days past its own date, so an audit row older than 24 months always belongs
+-- to a report that has long expired and cannot be extended again.
 CREATE OR REPLACE FUNCTION public.whispers_cleanup_audit_logs() RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
 DECLARE
   deleted_count integer;
 BEGIN
-  -- Delete audit log entries older than 24 months
   DELETE FROM public.whispers_audit
   WHERE at < now() - interval '24 months';
 

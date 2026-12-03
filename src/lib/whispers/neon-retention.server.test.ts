@@ -40,7 +40,7 @@ describe("runNeonRetention media grace period", () => {
       return [];
     });
 
-    await expect(runNeonRetention()).resolves.toEqual({ ok: true, expired: 0 });
+    await expect(runNeonRetention()).resolves.toEqual({ ok: true, expired: 0, removedReportsDeleted: 0, auditRowsDeleted: 0 });
 
     const cleanupQuery = databaseQuery.mock.calls.find(([strings]) =>
       (strings as TemplateStringsArray).join(" ").includes("from public.whispers_media_cleanup job"),
@@ -73,7 +73,7 @@ describe("runNeonRetention media grace period", () => {
       throw new Error("Unexpected storage command");
     });
 
-    await expect(runNeonRetention()).resolves.toEqual({ ok: true, expired: 0 });
+    await expect(runNeonRetention()).resolves.toEqual({ ok: true, expired: 0, removedReportsDeleted: 0, auditRowsDeleted: 0 });
 
     expect(storageSend).toHaveBeenCalledTimes(2);
     expect(storageSend.mock.calls[0]?.[0]).toBeInstanceOf(ListObjectsV2Command);
@@ -81,5 +81,48 @@ describe("runNeonRetention media grace period", () => {
     expect(databaseQuery.mock.calls.some(([strings]) =>
       (strings as TemplateStringsArray).join(" ").includes("delete from public.whispers_media_cleanup"),
     )).toBe(true);
+  });
+});
+
+describe("runNeonRetention removed-report and audit cleanup", () => {
+  beforeEach(() => {
+    databaseQuery.mockReset();
+    storageSend.mockReset();
+  });
+
+  function fakeDatabase(presentFunctions: string[], deleted: Record<string, number>) {
+    databaseQuery.mockImplementation(async (strings: TemplateStringsArray) => {
+      const query = strings.join(" ");
+      if (query.includes("whispers_expire_private")) return [{ expired: 0 }];
+      if (query.includes("to_regprocedure")) {
+        const name = presentFunctions.find((fn) => query.includes(fn));
+        return [{ present: Boolean(name) }];
+      }
+      for (const fn of ["whispers_cleanup_removed_reports", "whispers_cleanup_audit_logs"]) {
+        if (query.includes("select public." + fn + "()")) return [{ deleted: deleted[fn] ?? 0 }];
+      }
+      return [];
+    });
+  }
+
+  it("calls both cleanup functions when they exist and returns their counts", async () => {
+    fakeDatabase(["whispers_cleanup_removed_reports", "whispers_cleanup_audit_logs"], {
+      whispers_cleanup_removed_reports: 3,
+      whispers_cleanup_audit_logs: 7,
+    });
+    await expect(runNeonRetention()).resolves.toEqual({
+      ok: true, expired: 0, removedReportsDeleted: 3, auditRowsDeleted: 7,
+    });
+  });
+
+  it("skips both cleanup functions when they are not installed", async () => {
+    fakeDatabase([], {});
+    await expect(runNeonRetention()).resolves.toEqual({
+      ok: true, expired: 0, removedReportsDeleted: 0, auditRowsDeleted: 0,
+    });
+    const called = databaseQuery.mock.calls.some(([strings]) =>
+      (strings as TemplateStringsArray).join(" ").includes("select public.whispers_cleanup_"),
+    );
+    expect(called).toBe(false);
   });
 });
