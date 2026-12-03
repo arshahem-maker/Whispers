@@ -31,9 +31,9 @@
   "triggers": {
     "crons": [
       // Cleanup retention policy: remove deleted/revoked reports older than 12 months
-      "0 2 * * * whispers_cleanup_removed_reports",
+      "0 2 * * *",
       // Cleanup audit logs: remove logs older than 24 months
-      "0 3 * * * whispers_cleanup_audit_logs"
+      "0 3 * * *"
     ]
   }
 }
