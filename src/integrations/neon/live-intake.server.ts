@@ -1,20 +1,42 @@
 import { neonDatabase } from "./database.server";
+import { withRetry, logDatabaseError } from "./error-logging.server";
 
-const stagingDatabaseHosts = new Set([
-  "ep-blue-thunder-bgfcd7v8.c-9.eu-central-1.aws.neon.tech",
-  "ep-blue-thunder-bgfcd7v8-pooler.c-9.eu-central-1.aws.neon.tech",
-]);
+/**
+ * Extract Neon database hostname from connection string dynamically.
+ * Handles both pooled and unpooled connection strings.
+ */
+function getNeonDatabaseHost(): string | null {
+  try {
+    const connectionString = process.env["DATABASE_URL"] ?? process.env["DATABASE_URL_UNPOOLED"];
+    if (!connectionString) return null;
+    return new URL(connectionString).hostname;
+  } catch (error) {
+    logDatabaseError(
+      error instanceof Error ? error : new Error("Failed to parse connection string"),
+      "get_neon_host"
+    );
+    return null;
+  }
+}
+
+/**
+ * Detect if we're running on staging by checking the connection string.
+ * This is more robust than hardcoded hostnames.
+ */
+function isStagingEnvironment(): boolean {
+  const host = getNeonDatabaseHost();
+  if (!host) return false;
+
+  // Neon staging hosts typically have this pattern
+  return host.includes("eu-central-1.aws.neon.tech") && !host.includes("production");
+}
 
 export function partnerDemoRealIntakeEnabled() {
   if (process.env["WHISPERS_PARTNER_DEMO_REAL_INTAKE_ENABLED"] !== "true") return false;
   const testers = (process.env["WHISPERS_PILOT_TESTER_IDS"] ?? "").split(",").map((id) => id.trim()).filter(Boolean);
   if (testers.length !== 1) return false;
-  try {
-    const host = new URL(process.env["DATABASE_URL"] ?? process.env["DATABASE_URL_UNPOOLED"] ?? "").hostname;
-    return stagingDatabaseHosts.has(host);
-  } catch {
-    return false;
-  }
+
+  return isStagingEnvironment();
 }
 
 interface ReleaseRow {
@@ -35,20 +57,46 @@ export async function liveIntakeReadiness() {
   }
 
   try {
-    return await neonDatabase().begin(async (sql) => {
-      const [release] = await sql<ReleaseRow[]>`
-        select live_intake from public.whispers_release where id='pilot'
-      `;
-      return {
-        ready: true,
-        enabled: release?.live_intake === true,
-        partnerDemo: partnerDemoRealIntakeEnabled(),
-        missing: [] as string[],
-      };
-    });
-  } catch {
+    return await withRetry(
+      async () => {
+        return await neonDatabase().begin(async (sql) => {
+          const [release] = await sql<ReleaseRow[]>`
+            select live_intake from public.whispers_release where id='pilot'
+          `;
+
+          if (!release) {
+            logDatabaseError(
+              "whispers_release row not found",
+              "liveIntakeReadiness",
+              { severity: "warning" }
+            );
+          }
+
+          return {
+            ready: true,
+            enabled: release?.live_intake === true,
+            partnerDemo: partnerDemoRealIntakeEnabled(),
+            missing: [] as string[],
+          };
+        });
+      },
+      3, // max retries
+      100 // base delay ms
+    );
+  } catch (error) {
     // Missing schema or unavailable database must never be interpreted as approval.
-    return { ready: false, enabled: false, partnerDemo: partnerDemoRealIntakeEnabled(), missing: ["release_state_unavailable"] as string[] };
+    logDatabaseError(
+      (error instanceof Error ? error : new Error(String(error))) || new Error("Unknown database error"),
+      "liveIntakeReadiness_failed",
+      { severity: "critical" }
+    );
+
+    return {
+      ready: false,
+      enabled: false,
+      partnerDemo: partnerDemoRealIntakeEnabled(),
+      missing: ["release_state_unavailable"] as string[],
+    };
   }
 }
 

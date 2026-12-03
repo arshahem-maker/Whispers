@@ -5,6 +5,19 @@
   "compatibility_date": "2026-11-25",
   "compatibility_flags": ["nodejs_compat"],
   "no_bundle": true,
+
+  // Environment variables (these bind to process.env in the worker)
+  "vars": {
+    "ENVIRONMENT": "production"
+  },
+
+  // Note: Sensitive environment variables should be set in Cloudflare dashboard:
+  // - DATABASE_URL (Neon connection string)
+  // - WHISPERS_LIVE_INTAKE_ENABLED (gates live intake)
+  // - NEON_AUTH_BASE_URL (Neon Auth service URL)
+  // - NEON_AUTH_JWKS_URL (JWKS endpoint for auth verification)
+  // - SENTRY_DSN (optional - error tracking)
+
   "rules": [
     {
       "type": "ESModule",
@@ -16,6 +29,11 @@
     "directory": ".output/public"
   },
   "triggers": {
-    "crons": []
+    "crons": [
+      // Cleanup retention policy: remove deleted/revoked reports older than 12 months
+      "0 2 * * * whispers_cleanup_removed_reports",
+      // Cleanup audit logs: remove logs older than 24 months
+      "0 3 * * * whispers_cleanup_audit_logs"
+    ]
   }
 }
