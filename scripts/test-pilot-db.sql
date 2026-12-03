@@ -142,11 +142,11 @@ BEGIN
 
    kept_request := gen_random_uuid();
    INSERT INTO whispers_reports(id,workspace,code_hash,idempotency_key,payload_hash,body,removal_requested_at)
-     VALUES (kept_request,'ua',repeat('g',64),'request-only-test',repeat('h',64),'{"fictional":true}', now() - interval '13 months');
+     VALUES (kept_request,'ua',repeat('1',64),'request-only-test',repeat('3',64),'{"fictional":true}', now() - interval '13 months');
 
    kept_recent := gen_random_uuid();
    INSERT INTO whispers_reports(id,workspace,code_hash,idempotency_key,payload_hash,body,revoked_at)
-     VALUES (kept_recent,'ua',repeat('i',64),'recent-revoke-test',repeat('j',64),'{"fictional":true}', now() - interval '1 month');
+     VALUES (kept_recent,'ua',repeat('2',64),'recent-revoke-test',repeat('4',64),'{"fictional":true}', now() - interval '1 month');
    INSERT INTO whispers_audit(actor_id,action,workspace,target_id,at)
      VALUES (actor,'extend','ua',kept_recent, now() - interval '1 month');
 
