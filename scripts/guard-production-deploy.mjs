@@ -1,7 +1,7 @@
-import { spawn } from "node:child_process";
+import { exec as execCallback } from "node:child_process";
 import { promisify } from "node:util";
 
-const exec = promisify(require("node:child_process").exec);
+const exec = promisify(execCallback);
 
 // Refuses to run a production Worker deploy unless the operator explicitly
 // acknowledges the target. The production Worker name is the same name as the
