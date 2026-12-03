@@ -32,4 +32,6 @@ Impact on people named in reports is limited by the summary-only publication rul
 ## 4. Conclusion
 The owner's assessment is that legitimate interest applies, subject to the safeguards above. Reporters have the right to object (GDPR Article 21), which is described in the privacy notice. Each objection is decided on its merits by the controller.
 
-Sign-off: OWNER TO SIGN, with date. Review this assessment whenever the processing changes, including on the arrival of a partner organisation.
+Sign-off: **Arsh Ahmed**, Milan, Italy — 3 December 2026
+
+Review this assessment whenever the processing changes, including on the arrival of a partner organisation.

@@ -95,5 +95,41 @@ BEGIN
     OR EXISTS (SELECT 1 FROM whispers_expert_requests WHERE report_id=ANY(report_ids)) THEN
    RAISE EXCEPTION 'Revocation did not scrub derived records';
  END IF;
+
+ -- Test retention cleanup functions
+ DECLARE old_report_id uuid; cleanup_count integer;
+ BEGIN
+   -- Insert a report and mark it as revoked 13 months ago (should be deleted)
+   old_report_id := gen_random_uuid();
+   INSERT INTO whispers_reports(id,workspace,code_hash,idempotency_key,payload_hash,body,revoked_at)
+     VALUES (old_report_id,'ua',repeat('c',64),'old-report-test',repeat('d',64),'{"fictional":true}', now() - interval '13 months');
+
+   -- Insert an audit log entry 25 months ago (should be deleted)
+   INSERT INTO whispers_audit(actor_id,action,workspace,target_id,at)
+     VALUES (actor,'extend','ua',old_report_id, now() - interval '25 months');
+
+   -- Verify entries exist before cleanup
+   IF NOT EXISTS(SELECT 1 FROM whispers_reports WHERE id=old_report_id AND revoked_at IS NOT NULL)
+      OR NOT EXISTS(SELECT 1 FROM whispers_audit WHERE at < now() - interval '24 months') THEN
+     RAISE EXCEPTION 'Failed to insert old records for cleanup test';
+   END IF;
+
+   -- Run cleanup functions
+   cleanup_count := whispers_cleanup_removed_reports();
+   IF cleanup_count < 1 THEN
+     RAISE EXCEPTION 'whispers_cleanup_removed_reports did not delete old revoked reports';
+   END IF;
+
+   cleanup_count := whispers_cleanup_audit_logs();
+   IF cleanup_count < 1 THEN
+     RAISE EXCEPTION 'whispers_cleanup_audit_logs did not delete old audit entries';
+   END IF;
+
+   -- Verify old entries were deleted
+   IF EXISTS(SELECT 1 FROM whispers_reports WHERE id=old_report_id)
+      OR EXISTS(SELECT 1 FROM whispers_audit WHERE at < now() - interval '24 months') THEN
+     RAISE EXCEPTION 'Cleanup functions did not delete old records';
+   END IF;
+ END;
 END $$;
 ROLLBACK;

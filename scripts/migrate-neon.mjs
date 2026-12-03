@@ -21,6 +21,8 @@ const migrations = [
   "drizzle/neon/0013_live_intake_release_gate.sql",
   "drizzle/neon/0014_public_neon_demo_submissions.sql",
   "drizzle/neon/0015_single_retention_extension.sql",
+  "drizzle/neon/0016_removed_report_retention_12m.sql",
+  "drizzle/neon/0017_audit_log_retention_24m.sql",
 ];
 
 // 0006 was applied to the isolated staging database under its old path before
