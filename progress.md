@@ -24,7 +24,7 @@ These records were wrong or overstated and have been corrected:
 - **The 3 December audit entry overstated the work.** The vitest path change was cosmetic. The database pool and prepare change was reverted on 4 December without measurement evidence. Error logging was never connected to an error tracker.
 - **The two production cron schedules did nothing.** They were removed by deploying Worker version 4e1bc76d on 4 December; the schedules API now returns an empty list.
 - **The load test had never run successfully** before 4 December. The first run is recorded in docs/load-testing.md.
-- **Sentry was not installed until 4 December.** It is now installed (see "Error tracking" below). Two projects exist under zeta-ax: whispers-backend (production) and whispers-backend-staging. Alert rules are not configured yet.
+- **Sentry was not installed until 4 December.** It is now installed with two projects under zeta-ax (whispers-backend, production; whispers-backend-staging) and an email alert on each. The backends were redeployed from main on 4 December so they use the shared sender.
 - **Ten commits reached main without a pull request** after PR #70 (7a75983, f3accbb, eedde60, a7c24e1, e5acf4a, 23944b6, 98280e1, 32b71d4, c73adb8, 767276a). From 4 December a GitHub ruleset requires a pull request and the "checks" status for main.
 - **The earlier check-wait loop could not see results** (it compared the wrong field), so its "all checks passed" message was not a real check.
 - **Operator identity** in the production record is now "Arsh Ahmed, acting as an individual (natural person)", matching governance.
@@ -42,8 +42,8 @@ These records were wrong or overstated and have been corrected:
 | Worker whispers-neon-pilot | production | 4e1bc76d | 4 Dec 2026 | 2981557 |
 | Worker staging preview | staging | rebuilt on the same Worker script (shares production secrets, including SENTRY_DSN, which is the production project) | 4 Dec 2026 | c0c055b |
 | Worker production | production | 8ebd6c95 (privacy page, Worker Sentry reporting) | 4 Dec 2026 | c0c055b |
-| whispersapi | production | #7 | 4 Dec 2026 18:29 UTC | ead563f; backend secret rotated (second time); SENTRY_DSN set |
-| whispersapi | staging | #14 | 4 Dec 2026 18:29 UTC | ead563f; backend secret rotated (second time); SENTRY_DSN set; partner tester restored to the owner account |
+| whispersapi | production | #8 | 4 Dec 2026 18:56 UTC | main at c029092 (includes the shared Sentry sender); backend secret rotated (third time); SENTRY_DSN set |
+| whispersapi | staging | #15 | 4 Dec 2026 18:56 UTC | main at c029092; backend secret rotated (third time); SENTRY_DSN set; partner tester is the owner account |
 | Migrations | staging | through 0017 | 4 Dec 2026 | 2981557 |
 | Migrations | production | through 0013 | unchanged | n/a |
 
@@ -274,7 +274,7 @@ These are genuine future work items, not claims that a current public emergency 
 
 These are deferred tasks that do not block deployment but improve production observability and operational safety:
 
-1. **Error tracking: installed and working.** Backend and Worker errors go to Sentry. Still to do: alert rules in Sentry, and redeploy the backends from c0c055b so they use the shared sender (behaviour is the same; the code path moved).
+1. **Error tracking: installed, with alerts.** Backend and Worker errors go to Sentry. Alert rules (6456718 production, 6456719 staging) email the owner on a first-seen error or a regression, at most every 30 minutes.
 2. **Repeat the load test** against staging after any backend change. A staging baseline exists in docs/load-testing.md; production has not been tested and needs owner approval.
 3. **Review incident runbook** — `docs/runbook-incidents.md` documents P1-P4 response procedures. Recommended reading for operators.
 4. **Write a staging intake walkthrough** from the real code. The earlier guide (INTAKE_TESTING_GUIDE.md) had wrong field names and was deleted.
