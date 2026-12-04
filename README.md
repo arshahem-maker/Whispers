@@ -17,7 +17,7 @@ fictional and browser-only. Neither mode is an emergency service.
 - **Privacy notice:** published at /privacy and linked from the help page. Its legitimate-interest assessment is still marked DRAFT for owner sign-off.
 - **Load test:** a staging baseline is recorded in docs/load-testing.md.
 
-Error tracking: Sentry is installed for the backend and the Worker. Not yet true: Sentry alert rules; the backend code from c0c055b (shared sender) is not yet deployed; voice and translation are unavailable in Neon mode.
+Error tracking: Sentry is installed for the backend and the Worker, with email alerts on new errors. Voice and translation are unavailable in Neon mode. Production branch protection is unavailable on the current Neon plan.
 
 See progress.md, "Corrections — 4 December 2026", for what was wrong earlier.
 
