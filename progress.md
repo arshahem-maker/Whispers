@@ -37,9 +37,9 @@ These records were wrong or overstated and have been corrected:
 | Component | Environment | Version or deployment | Date | Source commit |
 |---|---|---|---|---|
 | Worker whispers-neon-pilot | production | 4e1bc76d | 4 Dec 2026 | 2981557 |
-| Worker staging preview | staging | not redeployed on 4 Dec (build values not confirmed) | last 3 Dec | unknown |
-| whispersapi | production | #5 | 25 Nov 2026 | not redeployed |
-| whispersapi | staging | #12 | 1 Dec 2026 | not redeployed (needs owner env file) |
+| Worker staging preview | staging | same Worker script as production; shares the rotated WHISPERS_BACKEND_SECRET | 4 Dec 2026 | unchanged build |
+| whispersapi | production | #6 | 4 Dec 2026 00:14 UTC | 50c1013 (main, after PR #77); backend secret rotated |
+| whispersapi | staging | #13 | 4 Dec 2026 00:13 UTC | 50c1013 (main); backend secret rotated; partner-demo tester list unset |
 | Migrations | staging | through 0017 | 4 Dec 2026 | 2981557 |
 | Migrations | production | through 0013 | unchanged | n/a |
 
