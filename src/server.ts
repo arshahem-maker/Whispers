@@ -93,7 +93,7 @@ async function getServerEntry(): Promise<ServerEntry> {
 
 // h3 swallows in-handler throws into a normal 500 Response with body
 // {"unhandled":true,"message":"HTTPError"} — try/catch alone never fires for those.
-async function normalizeCatastrophicSsrResponse(response: Response): Promise<Response> {
+async function normalizeCatastrophicSsrResponse(response: Response, ctx: unknown): Promise<Response> {
   if (response.status < 500) return response;
   const contentType = response.headers.get("content-type") ?? "";
   if (!contentType.includes("application/json")) return response;
@@ -103,7 +103,7 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
 
   const swallowed = consumeLastCapturedError() ?? new Error(`h3 swallowed SSR error: ${body}`);
   console.error(swallowed);
-  reportWorkerError(swallowed);
+  reportWorkerError(swallowed, ctx);
   return new Response(renderErrorPage(), {
     status: 500,
     headers: { "content-type": "text/html; charset=utf-8" },
@@ -123,14 +123,18 @@ function isH3SwallowedErrorBody(body: string): boolean {
 // CompressionStream) or set content-encoding here or in a server route: the body gets encoded
 // twice and renders garbled.
 // Worker-level unhandled errors go to Sentry when the Worker secret SENTRY_DSN is set.
-function reportWorkerError(error: unknown): void {
-  sendSentryEvent(process.env["SENTRY_DSN"], {
+function reportWorkerError(error: unknown, ctx: unknown): void {
+  const sending = sendSentryEvent(process.env["SENTRY_DSN"], {
     level: "error",
     message: error instanceof Error ? error.message : String(error),
     operation: "worker_fetch",
     logger: "whispers-worker",
     extra: { name: error instanceof Error ? error.name : undefined },
   });
+  // Keep the Worker alive until the report is sent; an unawaited request can be cancelled
+  // once the response has been returned.
+  const waitUntil = (ctx as { waitUntil?: (promise: Promise<unknown>) => void } | undefined)?.waitUntil;
+  if (waitUntil) waitUntil.call(ctx, sending);
 }
 
 export default {
@@ -179,10 +183,10 @@ export default {
       }
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return withSecurityHeaders(request, await normalizeCatastrophicSsrResponse(response));
+      return withSecurityHeaders(request, await normalizeCatastrophicSsrResponse(response, ctx));
     } catch (error) {
       console.error(error);
-      reportWorkerError(error);
+      reportWorkerError(error, ctx);
       return withSecurityHeaders(request, new Response(renderErrorPage(), {
         status: 500,
         headers: { "content-type": "text/html; charset=utf-8" },
