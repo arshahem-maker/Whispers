@@ -54,7 +54,14 @@ export function sendSentryEvent(
         "X-Sentry-Auth": `Sentry sentry_version=7, sentry_key=${target.publicKey}, sentry_client=whispers/1.0`,
       },
       body: envelope,
-    }).then(() => undefined, () => undefined);
+    }).then(
+      (response) => {
+        if (!response.ok) console.error(JSON.stringify({ sentry: "envelope rejected", status: response.status }));
+      },
+      (error: unknown) => {
+        console.error(JSON.stringify({ sentry: "envelope send failed", message: error instanceof Error ? error.message : String(error) }));
+      },
+    );
   } catch {
     // Error reporting must never break the request that produced the error.
   }
