@@ -11,7 +11,7 @@ const stagingDatabaseHosts = new Set([
 
 // Returns only the hostname. The connection string itself is never logged.
 function configuredDatabaseHost(): string | undefined {
-  const connection = process.env["DATABASE_URL"] ?? process.env["DATABASE_URL_UNPOOLED"];
+  const connection = process.env["WHISPERS_RUNTIME_DATABASE_URL"] ?? process.env["DATABASE_URL"] ?? process.env["DATABASE_URL_UNPOOLED"];
   if (!connection) return undefined;
   try {
     return new URL(connection).hostname;
