@@ -12,7 +12,7 @@ Status on 4 December 2026: **real public reporting is closed in production.** No
 
 ## Steps, in order
 
-1. ~~Publish the final privacy notice~~ done on 4 December 2026 at /privacy. Still open: the owner signs off the legitimate-interest assessment (`docs/governance/legitimate-interest-assessment.md`, currently marked DRAFT).
+1. ~~Publish the final privacy notice~~ done on 4 December 2026 at /privacy. The owner approved the legitimate-interest assessment on 4 December 2026.
 2. ~~Apply pending migrations to production~~ done on 4 December 2026 (0015 to 0017). Intake is still closed.
 3. ~~Redeploy the production backend~~ done on 4 December 2026 (deployment #6, from main, intake flag false, backend secret rotated).
 4. **Replace the UI demo-only guard** with an explicit build flag, with tests, and deploy the Worker. Owner approval required.
