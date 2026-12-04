@@ -1,4 +1,5 @@
 import "./lib/error-capture";
+import { sendSentryEvent } from "./lib/sentry-envelope";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
@@ -100,7 +101,9 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
   const body = await response.clone().text();
   if (!isH3SwallowedErrorBody(body)) return response;
 
-  console.error(consumeLastCapturedError() ?? new Error(`h3 swallowed SSR error: ${body}`));
+  const swallowed = consumeLastCapturedError() ?? new Error(`h3 swallowed SSR error: ${body}`);
+  console.error(swallowed);
+  reportWorkerError(swallowed);
   return new Response(renderErrorPage(), {
     status: 500,
     headers: { "content-type": "text/html; charset=utf-8" },
@@ -119,6 +122,17 @@ function isH3SwallowedErrorBody(body: string): boolean {
 // Hosting compresses every response at the edge. Never compress a body (gzip, brotli,
 // CompressionStream) or set content-encoding here or in a server route: the body gets encoded
 // twice and renders garbled.
+// Worker-level unhandled errors go to Sentry when the Worker secret SENTRY_DSN is set.
+function reportWorkerError(error: unknown): void {
+  sendSentryEvent(process.env["SENTRY_DSN"], {
+    level: "error",
+    message: error instanceof Error ? error.message : String(error),
+    operation: "worker_fetch",
+    logger: "whispers-worker",
+    extra: { name: error instanceof Error ? error.name : undefined },
+  });
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     const url = new URL(request.url);
@@ -164,6 +178,7 @@ export default {
       return withSecurityHeaders(request, await normalizeCatastrophicSsrResponse(response));
     } catch (error) {
       console.error(error);
+      reportWorkerError(error);
       return withSecurityHeaders(request, new Response(renderErrorPage(), {
         status: 500,
         headers: { "content-type": "text/html; charset=utf-8" },

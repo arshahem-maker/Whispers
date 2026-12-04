@@ -1,25 +1,23 @@
 <!-- LOVABLE:BEGIN -->
 > [!IMPORTANT]
-> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
-> published git history — force pushing, or rebasing/amending/squashing commits
-> that are already pushed — as it rewrites history on Lovable's side and the
-> user will likely lose their project history.
+> This repository was once connected to Lovable. The Lovable project was deleted on
+> 2 December 2026 (see docs/migration/lovable-exit.md). Avoid rewriting published git
+> history: force pushing, or rebasing/amending/squashing commits that are already
+> pushed, rewrites the record the project depends on.
 
 ## External services and data
 
-The current migration target is Neon. Lovable Cloud/Supabase is a legacy
-integration and must not be treated as the active backend for Neon work.
+The active backend is Neon. The Lovable project and its Supabase database were
+deleted on 2 December 2026; do not recreate them or treat them as a backend.
 
 - **Neon schema.** `drizzle/neon/` contains Neon-specific migrations. The ordered
   runner also applies the shared baseline SQL in `drizzle/migrations/0000`–`0005`;
   use `scripts/migrate-neon.mjs` rather than applying any migration manually.
   Never run migrations against `production` during routine development; verify
   the isolated staging project and branch first.
-- **Legacy services.** Lovable Cloud/Supabase still holds the old source data and
-  some compatibility code. Keep production and staging app paths on Neon. Do
-  not disable the legacy service or activate imported report rows until source
-  content, counts, private files, verified identity mapping, and restore have
-  been reconciled by a responsible operator.
+- **Legacy services.** None remain. Production and staging run on Neon only.
+  Imported legacy data, if ever restored, must be reconciled by a responsible
+  operator before any report row is activated.
 - **AI services.** Neon-mode features must not depend on Lovable's AI gateway.
   Translation and voice are not yet available on Neon. Once implemented and
   verified, interface translation uses Google Cloud Translation, and transcription
