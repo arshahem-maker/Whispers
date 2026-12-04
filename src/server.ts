@@ -93,7 +93,7 @@ async function getServerEntry(): Promise<ServerEntry> {
 
 // h3 swallows in-handler throws into a normal 500 Response with body
 // {"unhandled":true,"message":"HTTPError"} — try/catch alone never fires for those.
-async function normalizeCatastrophicSsrResponse(response: Response, ctx: unknown): Promise<Response> {
+async function normalizeCatastrophicSsrResponse(response: Response, request: Request): Promise<Response> {
   if (response.status < 500) return response;
   const contentType = response.headers.get("content-type") ?? "";
   if (!contentType.includes("application/json")) return response;
@@ -103,7 +103,7 @@ async function normalizeCatastrophicSsrResponse(response: Response, ctx: unknown
 
   const swallowed = consumeLastCapturedError() ?? new Error(`h3 swallowed SSR error: ${body}`);
   console.error(swallowed);
-  reportWorkerError(swallowed, ctx);
+  reportWorkerError(swallowed, request);
   return new Response(renderErrorPage(), {
     status: 500,
     headers: { "content-type": "text/html; charset=utf-8" },
@@ -123,7 +123,7 @@ function isH3SwallowedErrorBody(body: string): boolean {
 // CompressionStream) or set content-encoding here or in a server route: the body gets encoded
 // twice and renders garbled.
 // Worker-level unhandled errors go to Sentry when the Worker secret SENTRY_DSN is set.
-function reportWorkerError(error: unknown, ctx: unknown): void {
+function reportWorkerError(error: unknown, request: Request): void {
   const sending = sendSentryEvent(process.env["SENTRY_DSN"], {
     level: "error",
     message: error instanceof Error ? error.message : String(error),
@@ -133,8 +133,9 @@ function reportWorkerError(error: unknown, ctx: unknown): void {
   });
   // Keep the Worker alive until the report is sent; an unawaited request can be cancelled
   // once the response has been returned.
-  const waitUntil = (ctx as { waitUntil?: (promise: Promise<unknown>) => void } | undefined)?.waitUntil;
-  if (waitUntil) waitUntil.call(ctx, sending);
+  // The request carries waitUntil (attached by the runtime); the fetch context is not passed to this module.
+  const waitUntil = (request as { waitUntil?: (promise: Promise<unknown>) => void }).waitUntil;
+  if (waitUntil) waitUntil.call(request, sending);
 }
 
 export default {
@@ -149,6 +150,10 @@ export default {
       return withSecurityHeaders(request, new Response(null, { status: 308, headers: { ...headers, Location: url.href } }));
     }
     try {
+      // Temporary self-test for Sentry: throws only while the WHISPERS_SELFTEST_ERROR secret is set.
+      if (url.pathname === "/api/public/sentry-selftest" && process.env["WHISPERS_SELFTEST_ERROR"] === "1") {
+        throw new Error("Whispers Worker self-test (safe to ignore)");
+      }
       const backend = process.env["WHISPERS_BACKEND_URL"];
       const secret = process.env["WHISPERS_BACKEND_SECRET"];
       const photo = url.pathname === "/api/public/neon-photo";
@@ -179,10 +184,10 @@ export default {
       }
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return withSecurityHeaders(request, await normalizeCatastrophicSsrResponse(response, ctx));
+      return withSecurityHeaders(request, await normalizeCatastrophicSsrResponse(response, request));
     } catch (error) {
       console.error(error);
-      reportWorkerError(error, ctx);
+      reportWorkerError(error, request);
       return withSecurityHeaders(request, new Response(renderErrorPage(), {
         status: 500,
         headers: { "content-type": "text/html; charset=utf-8" },
