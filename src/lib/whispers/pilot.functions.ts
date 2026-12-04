@@ -1,5 +1,5 @@
 import { createMiddleware, createServerFn } from "@tanstack/react-start";
-import { connectedSubmitSchema, pilotReceiptSchema, publicNeonDemoSchema } from "./pilot-schema";
+import { anonymousSubmitSchema, connectedSubmitSchema, pilotReceiptSchema, publicNeonDemoSchema } from "./pilot-schema";
 
 const attachNeonSession = createMiddleware({ type: "function" }).client(async ({ next }) => {
   const { neonAuthClient } = await import("@/integrations/neon/auth-client");
@@ -17,6 +17,20 @@ export const submitNeonPilotReport = createServerFn({ method: "POST" })
     if (process.env["WHISPERS_PILOT_BACKEND"] !== "neon") throw new Error("Neon reporting is unavailable.");
     const { callWhispersBackend } = await import("./backend-forward.server");
     const forwarded = callWhispersBackend("/submit", data, getRequest().headers.get("Authorization"));
+    if (forwarded) return (await forwarded) as { accepted: true };
+    const { submitNeonPilot } = await import("./neon-citizen.server");
+    return submitNeonPilot(data, getRequest());
+  });
+
+// Anonymous public submission: no session, and no Authorization header is forwarded.
+export const submitAnonymousNeonReport = createServerFn({ method: "POST" })
+  .validator((input) => anonymousSubmitSchema.parse(input))
+  .handler(async ({ data }) => {
+    const { getRequest, setResponseHeader } = await import("@tanstack/react-start/server");
+    setResponseHeader("Cache-Control", "no-store");
+    if (process.env["WHISPERS_PILOT_BACKEND"] !== "neon") throw new Error("Neon reporting is unavailable.");
+    const { callWhispersBackend } = await import("./backend-forward.server");
+    const forwarded = callWhispersBackend("/submit", data, null);
     if (forwarded) return (await forwarded) as { accepted: true };
     const { submitNeonPilot } = await import("./neon-citizen.server");
     return submitNeonPilot(data, getRequest());

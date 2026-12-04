@@ -34,7 +34,7 @@ function Home() {
           <Wordmark large />
           <h1 className="mt-8 text-xl">{CONNECTED_BACKEND ? tr("Explore the Whispers fictional demo") : t("home.title")}</h1>
           <p className="mt-10 text-muted-foreground text-base max-w-sm">{CONNECTED_BACKEND
-            ? tr("Try the separate browser-only demo with fictional information. It is not connected to Neon and does not accept real reports. The connected pilot is reserved for its invited account.")
+            ? tr("Try the separate browser-only demo with fictional information. It is not connected to Neon and does not accept real reports. Anyone can send a report to the connected service without an account.")
             : t("home.lede")}</p>
         </div>
         <div className="mt-4 grid gap-2">
@@ -64,7 +64,7 @@ function Home() {
           <p className="flex gap-2.5"><ShieldCheck className="h-5 w-5 text-primary shrink-0" aria-hidden />{DEMO_ONLY_BUILD
             ? tr("This isolated demonstration has no connected database or staff sign-in. Use fictional information only; reports stay in this browser tab and sample roles and reviews are simulated.")
             : CONNECTED_BACKEND
-              ? tr("The public link opens a separate, browser-only fictional demo. It is not connected to Neon and does not accept real reports. The connected pilot is available only to its invited account. This is not an emergency response service.")
+              ? tr("The public link opens a separate, browser-only fictional demo. It is not connected to Neon and does not accept real reports. Anyone can send a report to the connected service without an account. This is not an emergency response service.")
               : t("home.privacy")}</p>
           <Link to="/help" hash="privacy" className="btn-ghost inline-flex items-center !px-0 !min-h-0 mt-1 text-sm">{t("home.privacyLink")}</Link>
         </div>

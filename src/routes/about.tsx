@@ -25,7 +25,7 @@ function About() {
   useTranslationVersion();
   const { store } = useWhispers();
   if (!DEMO_CONTROLS_ENABLED) return <CitizenShell><h1>{tr("About Whispers")}</h1><p className="mt-3">{tr(CONNECTED_BACKEND
-    ? "Whispers is a live application connected to Neon database and authentication services. The current pilot accepts submissions only from an invited account; the report form shows whether the current intake mode accepts fictional or real information. This is not an emergency response service."
+    ? "Whispers is a live application connected to Neon database and authentication services. Anyone can send a report without an account; the report form shows whether the current intake mode accepts fictional or real information. This is not an emergency response service."
     : "Whispers is an owner-run demonstration. Reports in this build stay in the browser. This is not an emergency or response service.")}</p><Link className="btn btn-secondary mt-5" to="/partners">{tr("For organizations")}</Link></CitizenShell>;
   const me = store.staff(store.actorId);
   return (

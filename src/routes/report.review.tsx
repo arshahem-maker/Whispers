@@ -14,7 +14,7 @@ import { broadAreaLabel } from "@/lib/whispers/locations";
 import { ValidationError } from "@/lib/whispers/store";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { pilotIntakeMode, submitNeonPilotReport } from "@/lib/whispers/pilot.functions";
+import { pilotIntakeMode, submitAnonymousNeonReport, submitNeonPilotReport } from "@/lib/whispers/pilot.functions";
 import { pilotReportSchema } from "@/lib/whispers/pilot-schema";
 import { Button } from "@/components/ui/button";
 
@@ -50,6 +50,7 @@ function Review() {
   useTranslationVersion();
   const { draft, setDraft, store, submission, setSubmission } = useWhispers();
   const submitNeonConnected = useServerFn(submitNeonPilotReport);
+  const submitAnonymous = useServerFn(submitAnonymousNeonReport);
   const getIntakeMode = useServerFn(pilotIntakeMode);
   const intakeMode = useQuery({ queryKey: ["pilot-intake-mode"], queryFn: () => getIntakeMode(), enabled: CONNECTED_BACKEND, retry: false, staleTime: 10_000 });
   const navigate = useNavigate();
@@ -106,7 +107,17 @@ function Review() {
         }
         const connectedInput = { ...input, payload: pilotReportSchema.parse(input.payload), fictional: status.mode === "fictional" ? true as const : false as const };
         if (!CONNECTED_BACKEND) throw new Error("Connected submission is unavailable in this browser-only demonstration.");
-        await submitNeonConnected({ data: connectedInput });
+        // Signed-in invited testers keep the account path. Everyone else submits anonymously.
+        let signedIn = false;
+        try {
+          const { neonAuthClient } = await import("@/integrations/neon/auth-client");
+          const { data: session } = await (await neonAuthClient()).getSession();
+          signedIn = Boolean(session.session?.access_token);
+        } catch {
+          signedIn = false;
+        }
+        if (signedIn) await submitNeonConnected({ data: connectedInput });
+        else await submitAnonymous({ data: { ...connectedInput, quotaKey: anonymousQuotaKey() } });
       }
       else await store.submitReport(input);
       setSubmission({ ...sub, accepted: true });
@@ -182,7 +193,7 @@ function Review() {
           <label className="flex items-start gap-3 text-sm"><input type="checkbox" checked readOnly />{intakeMode.data?.partnerDemo
             ? tr("I understand this real-information demo is private, unmonitored, and offers no response or emergency help.")
             : intakeMode.data?.mode === "real" ? tr("I understand this report contains real information and will be stored for authorized review.") : tr("I confirm this contains only fictional test information.")}</label>
-          <Link to="/pilot" className="btn-ghost">{tr("Sign in for the connected pilot")}</Link>
+          <Link to="/pilot" className="btn-ghost">{tr("Invited testers and staff: sign in")}</Link>
           <p className="hint mt-2">{intakeMode.isPending ? tr("Checking the connected intake mode…") : intakeMode.data?.partnerDemo ? tr("One invited account can use real-information intake for partner demonstrations. Submissions stay private, are not monitored, and cannot be published from this mode.") : intakeMode.data?.mode === "real" ? tr("Only invited, signed-in pilot accounts can submit real reports. Authorized staff can review them. This is not an emergency response service.") : tr("Connected staging is limited to the authorized account. Use fictional test information only; the account owner can review submissions during a demonstration.")}</p>
         </>}
         </section>
@@ -231,4 +242,16 @@ function Review() {
 function Box({ on }: { on: boolean }) {
   useTranslationVersion();
   return <span aria-hidden className={`h-6 w-6 shrink-0 rounded-md border flex items-center justify-center text-sm ${on ? "bg-primary text-primary-foreground border-primary" : ""}`}>{on ? "✓" : ""}</span>;
+}
+
+// A random per-browser key for the anonymous hourly quota. It is not an identity and is
+// stored only in this browser.
+function anonymousQuotaKey(): string {
+  const stored = localStorage.getItem("whispers.quotaKey");
+  if (stored && /^[0-9a-f]{64}$/.test(stored)) return stored;
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  const key = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  localStorage.setItem("whispers.quotaKey", key);
+  return key;
 }

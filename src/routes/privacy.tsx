@@ -35,6 +35,7 @@ const SECTIONS: { title: string; paragraphs: string[]; items?: string[] }[] = [
       "whether you allow a short public summary (you choose this);",
       "a confirmation that you have read this notice;",
       "a private code generated in your browser. Only a one-way SHA-256 hash of the code is stored, never the code itself.",
+      "If you send a report without signing in, no account identity is attached to it. Reports are rate-limited per browser and per day to prevent abuse. The browser key used for this is random and is stored only in your browser.",
     ],
   },
   {
