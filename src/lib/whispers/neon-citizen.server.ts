@@ -25,7 +25,7 @@ export async function submitNeonPilot(
   const testers = (process.env["WHISPERS_PILOT_TESTER_IDS"] ?? "").split(",").map((id) => id.trim());
   const invited = Boolean(identity && testers.includes(identity.subject));
   // Anyone who is not an invited tester, signed in or not, submits anonymously.
-  if (!invited && "quotaKey" in input) return submitAnonymousNeonReport(input);
+  if (!invited && "quotaKey" in input) return submitAnonymousNeonReport(input, request);
   const intakeMode = await requireNeonIntakeMode(input.fictional);
   if (!identity) throw new Error("Sign in as an invited tester.");
   if (!invited) throw new Error("Connected intake is available to invited testers only.");
@@ -82,7 +82,8 @@ export async function submitNeonPilot(
 // Anonymous public submission. No account is attached. Real reports are accepted only
 // when the database intake switch is on, never because of the single-account partner
 // demonstration flag. Each browser has a small hourly quota and the service has a daily cap.
-export async function submitAnonymousNeonReport(input: z.infer<typeof anonymousSubmitSchema>) {
+export async function submitAnonymousNeonReport(input: z.infer<typeof anonymousSubmitSchema>, request?: Request) {
+  const address = request?.headers.get("X-Whispers-Client-Address") ?? null;
   if (!input.fictional) {
     const readiness = await liveIntakeReadiness();
     if (!readiness.enabled) throw new Error("Real reporting is not open at the moment.");
@@ -107,10 +108,15 @@ export async function submitAnonymousNeonReport(input: z.infer<typeof anonymousS
     const [perBrowser] = await sql<{ allowed: boolean }[]>`
       select public.whispers_reserve_pilot_quota(${"anon:" + input.quotaKey}, 3, 3600) as allowed
     `;
+    const [perAddress] = address
+      ? await sql<{ allowed: boolean }[]>`
+        select public.whispers_reserve_pilot_quota(${"anon-ip:" + (await sha256Hex(address))}, 10, 3600) as allowed
+      `
+      : [{ allowed: true }];
     const [daily] = await sql<{ allowed: boolean }[]>`
       select public.whispers_reserve_pilot_quota(${"anon:all"}, 500, 86400) as allowed
     `;
-    if (!perBrowser?.allowed || !daily?.allowed) return false;
+    if (!perBrowser?.allowed || !perAddress?.allowed || !daily?.allowed) return false;
     const workspace = workspaceFor(payload.countryCode);
     const body = { ...payload, processingState: "received", evidenceState: "unassessed",
       sensitivity: payload.category === "safety" || payload.category === "aid_concern" ? "restricted" : "standard",
