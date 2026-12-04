@@ -15,6 +15,10 @@ deleted on 2 December 2026; do not recreate them or treat them as a backend.
   use `scripts/migrate-neon.mjs` rather than applying any migration manually.
   Never run migrations against `production` during routine development; verify
   the isolated staging project and branch first.
+- **Runtime role.** The backend connects as `whispers_app` (no bypass of row-level
+  security, no DDL). A migration that adds a table with row-level security must also
+  add a `whispers_app_access` permissive policy for `whispers_app`. Grants on new
+  tables and functions are default privileges and need no extra step. See migration 0018.
 - **Legacy services.** None remain. Production and staging run on Neon only.
   Imported legacy data, if ever restored, must be reconciled by a responsible
   operator before any report row is activated.
