@@ -1,4 +1,4 @@
-import { pilotReceiptSchema, connectedSubmitSchema, publicNeonDemoSchema } from "./src/lib/whispers/pilot-schema";
+import { anonymousSubmitSchema, pilotReceiptSchema, connectedSubmitSchema, publicNeonDemoSchema } from "./src/lib/whispers/pilot-schema";
 import { parseTriggerDelivery } from "@neon/functions/triggers";
 import { neonDatabase } from "./src/integrations/neon/database.server";
 import { timingSafeEqual } from "node:crypto";
@@ -135,7 +135,8 @@ export default {
           if (data.success)
             return Response.json(await citizen.receiptNeonPilot(data.data), { headers });
         } else {
-          const data = connectedSubmitSchema.safeParse(input);
+          const anonymous = typeof input === "object" && input !== null && "quotaKey" in input;
+          const data = anonymous ? anonymousSubmitSchema.safeParse(input) : connectedSubmitSchema.safeParse(input);
           if (data.success)
             return Response.json(await citizen.submitNeonPilot(data.data, request), { headers });
         }

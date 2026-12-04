@@ -13,6 +13,8 @@ export const pilotSubmitSchema = z.object({ payload: pilotReportSchema, codeHash
 const connectedSubmitBase = z.object({ payload: pilotReportSchema, codeHash: z.string().regex(/^[0-9a-f]{64}$/), idempotencyKey: z.string().min(8).max(100) }).strict();
 export const realSubmitSchema = connectedSubmitBase.extend({ fictional: z.literal(false) });
 export const connectedSubmitSchema = z.union([pilotSubmitSchema, realSubmitSchema]);
+// Anonymous public submission: no account. The quota key is a random per-browser value chosen by the client.
+export const anonymousSubmitSchema = connectedSubmitBase.extend({ fictional: z.boolean(), quotaKey: z.string().regex(/^[0-9a-f]{64}$/) }).strict();
 export const publicNeonDemoSchema = z.object({
   scenario: z.enum(["water_point_unavailable", "clinic_service_delayed", "shelter_damage"]),
 }).strict();

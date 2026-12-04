@@ -65,7 +65,7 @@ function Help() {
       <div className="mt-8 border-t pt-6">
         <h2 className="label mb-2">{tr("About")}</h2>
         <p className="hint">{tr(CONNECTED_BACKEND
-          ? "Whispers is an early-stage reporting application with a live Neon backend. Connected access is limited to one invited account, and current intake limits appear before submission. This is not an emergency response service."
+          ? "Whispers is an early-stage reporting application with a live Neon backend. Anyone can send a report without an account, and current intake limits appear before submission. This is not an emergency response service."
           : "Whispers is an early-stage humanitarian reporting and review prototype. The browser demonstration uses fictional information only. This is not an emergency response service.")}</p>
         <p className="hint mt-2">{tr(OPERATOR_ABOUT_NOTE)}</p>
         <p className="hint mt-2"><Link to="/privacy" className="underline">{tr("Read the full privacy notice")}</Link></p>

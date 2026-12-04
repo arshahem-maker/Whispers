@@ -31,7 +31,7 @@ function Partners() {
           <li>This is an owner-run demonstration. The account owner is the temporary presenter and operator.</li>
           <li>The public demo accepts fictional information only. It runs separately in the browser and is not connected to Neon; refreshing or closing it clears its demo reports.</li>
           <li>Reviewer and expert roles are simulated in the owner-run demo; they do not represent independent people or real approvals.</li>
-          {CONNECTED_BACKEND && <li>The connected pilot is separate, limited to its invited account, and not open to partner organizations or the public.</li>}
+          {CONNECTED_BACKEND && <li>Anyone can send a report to the connected service without an account. Partner organizations have no separate access to reports.</li>}
           <li>No live humanitarian team monitors these demonstrations or promises a response.</li>
           <li>This is not an emergency, protection, or aid-delivery channel. Do not submit real case details, names, exact locations, photos, or urgent requests.</li>
           <li>No organization partnership or endorsement is implied.</li>

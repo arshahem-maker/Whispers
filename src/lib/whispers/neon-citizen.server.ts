@@ -3,8 +3,8 @@ import { neonDatabase } from "@/integrations/neon/database.server";
 import { neonIdentity } from "@/integrations/neon/identity.server";
 import { hashCode, isWellFormedCode, normalizeCode, sha256Hex } from "./crypto";
 import { broadAreaLabel, PILOT_COUNTRIES, workspaceFor } from "./locations";
-import type { connectedSubmitSchema } from "./pilot-schema";
-import { partnerDemoRealIntakeEnabled, requireNeonIntakeMode } from "@/integrations/neon/live-intake.server";
+import type { anonymousSubmitSchema, connectedSubmitSchema } from "./pilot-schema";
+import { liveIntakeReadiness, partnerDemoRealIntakeEnabled, requireNeonIntakeMode } from "@/integrations/neon/live-intake.server";
 import type { TimeBucket } from "./types";
 
 type ReceiptAction = "open" | "message" | "removal";
@@ -17,12 +17,18 @@ interface Report {
   removal_requested_at: Date | null;
 }
 
-export async function submitNeonPilot(input: z.infer<typeof connectedSubmitSchema>, request: Request) {
-  const intakeMode = await requireNeonIntakeMode(input.fictional);
+export async function submitNeonPilot(
+  input: z.infer<typeof connectedSubmitSchema> | z.infer<typeof anonymousSubmitSchema>,
+  request: Request,
+) {
   const identity = await neonIdentity(request);
-  if (!identity) throw new Error("Sign in as an invited tester.");
   const testers = (process.env["WHISPERS_PILOT_TESTER_IDS"] ?? "").split(",").map((id) => id.trim());
-  if (!testers.includes(identity.subject)) throw new Error("Connected intake is available to invited testers only.");
+  const invited = Boolean(identity && testers.includes(identity.subject));
+  // Anyone who is not an invited tester, signed in or not, submits anonymously.
+  if (!invited && "quotaKey" in input) return submitAnonymousNeonReport(input);
+  const intakeMode = await requireNeonIntakeMode(input.fictional);
+  if (!identity) throw new Error("Sign in as an invited tester.");
+  if (!invited) throw new Error("Connected intake is available to invited testers only.");
   const db = neonDatabase();
 
   const payload = input.payload;
@@ -67,6 +73,55 @@ export async function submitNeonPilot(input: z.infer<typeof connectedSubmitSchem
     if (!report) throw new Error("Report was not saved.");
     await sql`insert into public.whispers_audit (action, workspace, target_id)
       values ('pilot_submit', ${workspace}, ${report.id})`;
+    return true;
+  });
+  if (!accepted) throw new Error("Submission limit reached. Please try later.");
+  return { accepted: true as const };
+}
+
+// Anonymous public submission. No account is attached. Real reports are accepted only
+// when the database intake switch is on, never because of the single-account partner
+// demonstration flag. Each browser has a small hourly quota and the service has a daily cap.
+export async function submitAnonymousNeonReport(input: z.infer<typeof anonymousSubmitSchema>) {
+  if (!input.fictional) {
+    const readiness = await liveIntakeReadiness();
+    if (!readiness.enabled) throw new Error("Real reporting is not open at the moment.");
+  }
+  const intakeMode = await requireNeonIntakeMode(input.fictional);
+  const payload = input.payload;
+  const area = PILOT_COUNTRIES.find((country) => country.code === payload.countryCode);
+  if (payload.areaId !== "unknown" && !area?.areas.some((item) => item.id === payload.areaId)) {
+    throw new Error("Select a matching broad area.");
+  }
+  const payloadHash = await sha256Hex(JSON.stringify(payload) + input.codeHash);
+  const db = neonDatabase();
+  const accepted = await db.begin(async (sql) => {
+    await sql`select pg_advisory_xact_lock(hashtextextended(${input.idempotencyKey}, 0))`;
+    const [prior] = await sql<{ payload_hash: string }[]>`
+      select payload_hash from public.whispers_reports where idempotency_key=${input.idempotencyKey}
+    `;
+    if (prior) {
+      if (prior.payload_hash !== payloadHash) throw new Error("This submission conflicts with an earlier draft.");
+      return true;
+    }
+    const [perBrowser] = await sql<{ allowed: boolean }[]>`
+      select public.whispers_reserve_pilot_quota(${"anon:" + input.quotaKey}, 3, 3600) as allowed
+    `;
+    const [daily] = await sql<{ allowed: boolean }[]>`
+      select public.whispers_reserve_pilot_quota(${"anon:all"}, 500, 86400) as allowed
+    `;
+    if (!perBrowser?.allowed || !daily?.allowed) return false;
+    const workspace = workspaceFor(payload.countryCode);
+    const body = { ...payload, processingState: "received", evidenceState: "unassessed",
+      sensitivity: payload.category === "safety" || payload.category === "aid_concern" ? "restricted" : "standard",
+      fictional: intakeMode === "fictional", partnerDemo: false };
+    const [report] = await sql<{ id: string }[]>`
+      insert into public.whispers_reports (workspace, body, code_hash, idempotency_key, payload_hash)
+      values (${workspace}, ${sql.json(body)}, ${input.codeHash}, ${input.idempotencyKey}, ${payloadHash}) returning id
+    `;
+    if (!report) throw new Error("Report was not saved.");
+    await sql`insert into public.whispers_audit (action, workspace, target_id)
+      values ('anonymous_submit', ${workspace}, ${report.id})`;
     return true;
   });
   if (!accepted) throw new Error("Submission limit reached. Please try later.");
