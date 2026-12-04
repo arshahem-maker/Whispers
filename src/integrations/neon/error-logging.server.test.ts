@@ -56,7 +56,8 @@ describe("logDatabaseError", () => {
     });
     expect(() => logDatabaseError("boom", "op")).not.toThrow();
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(errorSpy).toHaveBeenCalledTimes(1);
+    expect(errorSpy).toHaveBeenCalledTimes(2);
+    expect(JSON.stringify(errorSpy.mock.calls)).toContain("envelope send failed");
   });
 
   it("ignores a malformed DSN without sending", () => {
