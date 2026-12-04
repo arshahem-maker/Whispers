@@ -26,6 +26,8 @@ export default defineConfig({
         WHISPERS_PILOT_TESTER_IDS: { value: process.env.WHISPERS_PILOT_TESTER_IDS, required: false },
         // Error reports go to Sentry when set. Only operation names and error messages are sent.
         SENTRY_DSN: { value: process.env.SENTRY_DSN, required: false },
+        // Runtime role connection string (migration 0018). Falls back to the platform DATABASE_URL when unset.
+        WHISPERS_RUNTIME_DATABASE_URL: { value: process.env.WHISPERS_RUNTIME_DATABASE_URL, required: false },
       },
     },
     hello: { name: "Whispers database health", source: "./hello.ts" },
