@@ -12,11 +12,12 @@ fictional and browser-only. Neither mode is an emergency service.
 - **Production (demo only):** the public site serves the fictional demo. Real public reporting is closed. `/report` says so.
 - **Production database:** real intake switch is off. The production backend (deployment #5, 25 Nov) does not have the intake flag set.
 - **Staging:** the real intake switch is off (turned off on 4 December). The staging backend is still deployment #12 (1 Dec), which runs the older gate.
-- **Worker:** production version 4e1bc76d (4 Dec). Its scheduled tasks were removed; retention runs from the hourly Neon trigger on the backend.
-- **Retention:** 12-month and 24-month cleanup functions are applied to staging and production. The production backend (deployment #5, 25 Nov) does not call them until it is redeployed from main.
+- **Worker:** production version 8ebd6c95 (4 Dec). It serves /privacy and reports Worker errors to Sentry. Scheduled tasks were removed; retention runs from the hourly Neon trigger on the backend.
+- **Retention:** 12-month and 24-month cleanup functions are applied to staging and production. Both backends run the current retention job (production #7, staging #14), and scheduled runs succeeded on both on 4 December.
+- **Privacy notice:** published at /privacy and linked from the help page. Its legitimate-interest assessment is still marked DRAFT for owner sign-off.
 - **Load test:** a staging baseline is recorded in docs/load-testing.md.
 
-What is not yet true: error tracking is not installed; the production backend does not run the current code; voice and translation are unavailable in Neon mode.
+Error tracking: Sentry is installed for the backend and the Worker. Not yet true: Sentry alert rules; the backend code from c0c055b (shared sender) is not yet deployed; voice and translation are unavailable in Neon mode.
 
 See progress.md, "Corrections — 4 December 2026", for what was wrong earlier.
 
