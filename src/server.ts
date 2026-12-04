@@ -136,6 +136,12 @@ function reportWorkerError(error: unknown): void {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     const url = new URL(request.url);
+    // The old staging preview ran the production script with production secrets. Send its
+    // visitors to the separate staging Worker instead.
+    if (url.hostname === "staging-neon-whispers-neon-pilot.whispers-by-arsh.workers.dev") {
+      const target = new URL(url.pathname + url.search, "https://whispers-neon-pilot-staging.whispers-by-arsh.workers.dev");
+      return withSecurityHeaders(request, new Response(null, { status: 308, headers: { "Cache-Control": "no-store", Location: target.href } }));
+    }
     if (url.protocol === "http:" && url.hostname.endsWith(".workers.dev")) {
       const headers = { "Cache-Control": "no-store" };
       if (request.method !== "GET" && request.method !== "HEAD") {
