@@ -17,6 +17,7 @@ import { Route as HelpRouteImport } from './routes/help'
 import { Route as NeonDemoRouteImport } from './routes/neon-demo'
 import { Route as PartnersRouteImport } from './routes/partners'
 import { Route as PilotRouteImport } from './routes/pilot'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as UpdatesRouteImport } from './routes/updates'
 import { Route as ReportIndexRouteImport } from './routes/report.index'
 import { Route as ReportReviewRouteImport } from './routes/report.review'
@@ -71,6 +72,11 @@ const PartnersRoute = PartnersRouteImport.update({
 const PilotRoute = PilotRouteImport.update({
   id: '/pilot',
   path: '/pilot',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const UpdatesRoute = UpdatesRouteImport.update({
@@ -158,6 +164,7 @@ export interface FileRoutesByFullPath {
   '/neon-demo': typeof NeonDemoRoute
   '/partners': typeof PartnersRoute
   '/pilot': typeof PilotRoute
+  '/privacy': typeof PrivacyRoute
   '/updates': typeof UpdatesRoute
   '/report/review': typeof ReportReviewRoute
   '/report/sent': typeof ReportSentRoute
@@ -183,6 +190,7 @@ export interface FileRoutesByTo {
   '/neon-demo': typeof NeonDemoRoute
   '/partners': typeof PartnersRoute
   '/pilot': typeof PilotRoute
+  '/privacy': typeof PrivacyRoute
   '/updates': typeof UpdatesRoute
   '/report/review': typeof ReportReviewRoute
   '/report/sent': typeof ReportSentRoute
@@ -209,6 +217,7 @@ export interface FileRoutesById {
   '/neon-demo': typeof NeonDemoRoute
   '/partners': typeof PartnersRoute
   '/pilot': typeof PilotRoute
+  '/privacy': typeof PrivacyRoute
   '/updates': typeof UpdatesRoute
   '/report/review': typeof ReportReviewRoute
   '/report/sent': typeof ReportSentRoute
@@ -236,6 +245,7 @@ export interface FileRouteTypes {
     | '/neon-demo'
     | '/partners'
     | '/pilot'
+    | '/privacy'
     | '/updates'
     | '/report/review'
     | '/report/sent'
@@ -261,6 +271,7 @@ export interface FileRouteTypes {
     | '/neon-demo'
     | '/partners'
     | '/pilot'
+    | '/privacy'
     | '/updates'
     | '/report/review'
     | '/report/sent'
@@ -286,6 +297,7 @@ export interface FileRouteTypes {
     | '/neon-demo'
     | '/partners'
     | '/pilot'
+    | '/privacy'
     | '/updates'
     | '/report/review'
     | '/report/sent'
@@ -312,6 +324,7 @@ export interface RootRouteChildren {
   NeonDemoRoute: typeof NeonDemoRoute
   PartnersRoute: typeof PartnersRoute
   PilotRoute: typeof PilotRoute
+  PrivacyRoute: typeof PrivacyRoute
   UpdatesRoute: typeof UpdatesRoute
   ReportReviewRoute: typeof ReportReviewRoute
   ReportSentRoute: typeof ReportSentRoute
@@ -385,6 +398,13 @@ declare module '@tanstack/react-router' {
       path: '/pilot'
       fullPath: '/pilot'
       preLoaderRoute: typeof PilotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/updates': {
@@ -504,6 +524,7 @@ const rootRouteChildren: RootRouteChildren = {
   NeonDemoRoute: NeonDemoRoute,
   PartnersRoute: PartnersRoute,
   PilotRoute: PilotRoute,
+  PrivacyRoute: PrivacyRoute,
   UpdatesRoute: UpdatesRoute,
   ReportReviewRoute: ReportReviewRoute,
   ReportSentRoute: ReportSentRoute,

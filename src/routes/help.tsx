@@ -68,6 +68,7 @@ function Help() {
           ? "Whispers is an early-stage reporting application with a live Neon backend. Connected access is limited to one invited account, and current intake limits appear before submission. This is not an emergency response service."
           : "Whispers is an early-stage humanitarian reporting and review prototype. The browser demonstration uses fictional information only. This is not an emergency response service.")}</p>
         <p className="hint mt-2">{tr(OPERATOR_ABOUT_NOTE)}</p>
+        <p className="hint mt-2"><Link to="/privacy" className="underline">{tr("Read the full privacy notice")}</Link></p>
         <p className="hint mt-2">{tr(OPERATOR_PURPOSE_LABEL)} {tr(OPERATOR.purpose)}</p>
         <p className="hint mt-2">{tr(OPERATOR_CONTACT_LABEL)} <a className="underline" href={`mailto:${OPERATOR.contact}`}>{OPERATOR.contact}</a></p>
         {DEMO_CONTROLS_ENABLED && <Link to="/about" className="btn-ghost !px-0 mt-2 inline-flex">{tr("Demo controls")}</Link>}
