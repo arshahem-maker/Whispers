@@ -32,6 +32,7 @@ These records were wrong or overstated and have been corrected:
 - **The backend secret was rotated twice on 4 December** (second time to add Sentry). Both backends and the Worker use the current value; the earlier env files were deleted after each deploy. The staging partner-demo tester was removed by the first redeploy and restored by the second, to the only staging Neon Auth user (the owner account).
 - **The staging preview was rebuilt on 4 December** with the staging Neon Auth URL, so it now serves /privacy.
 - **AGENTS.md was corrected on 4 December** (owner-authorised): the Lovable project is deleted, and the legacy-service bullet no longer says it remains.
+- **Restricted database role rehearsed on 4 December (local Postgres 17, not deployed).** A non-owner app role with ordinary grants sees 0 reports and no whispers_release row, because row-level security hides everything without a signed-in session. The app relies on the owner role, which bypasses RLS. A production restricted role therefore needs either BYPASSRLS (not grantable to the Neon owner role here) or rewritten policies and queries. Decision: keep the current controls (GitHub ruleset, guarded deploy script, migration runner acknowledgement) until a paid plan allows protected branches.
 - **Production migrations 0015 to 0017 were applied on 4 December** through the runner after a dry run; production ledger ends at 0017 and production intake stays closed.
 - **Database tests were run locally in Docker on 4 December:** test-pilot-db.sh, test-neon-db.sh and test-neon-import.sh all pass.
 
