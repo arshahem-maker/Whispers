@@ -15,6 +15,32 @@ The public Preview URL is intentionally reachable by anyone with its address, as
 
 The latest copy update removed the stale `/pilot` heading “Connected fictional pilot” from the live build by deploying the current GitHub source. The browser-only banner “Demo — use fictional information.” was replaced in source and across the public demo with “Browser-only demonstration.” The surrounding warnings remain. The project owner did not sign in or submit any report during the 30 November copy and deployment work; no Neon data or intake flags were changed.
 
+## Corrections — 4 December 2026
+
+These records were wrong or overstated and have been corrected:
+
+- **"Production intake opened" (commit eedde60 and PRODUCTION_INTAKE_OPENED.md) was false.** The live-intake switch was turned on in the staging database at 21:56 Milan time on 3 December. Production was not changed. The document is deleted; the commit message stays in history.
+- **Migration 0015 was applied to staging by hand** on 3 December. On 4 December the runner verified its ledger row, and 0016 and 0017 were applied through the runner.
+- **The 3 December audit entry overstated the work.** The vitest path change was cosmetic. The database pool and prepare change was reverted on 4 December without measurement evidence. Error logging was never connected to an error tracker.
+- **The two production cron schedules did nothing.** They were removed by deploying Worker version 4e1bc76d on 4 December; the schedules API now returns an empty list.
+- **The load test had never run successfully** before 4 December. The first run is recorded in docs/load-testing.md.
+- **Sentry is not installed.** No DSN is configured anywhere.
+- **Ten commits reached main without a pull request** after PR #70 (7a75983, f3accbb, eedde60, a7c24e1, e5acf4a, 23944b6, 98280e1, 32b71d4, c73adb8, 767276a). From 4 December a GitHub ruleset requires a pull request and the "checks" status for main.
+- **The earlier check-wait loop could not see results** (it compared the wrong field), so its "all checks passed" message was not a real check.
+- **Operator identity** in the production record is now "Arsh Ahmed, acting as an individual (natural person)", matching governance.
+- **Neon branch protection for production could not be enabled** (plan limit reached).
+
+## Deployment ledger (4 December 2026)
+
+| Component | Environment | Version or deployment | Date | Source commit |
+|---|---|---|---|---|
+| Worker whispers-neon-pilot | production | 4e1bc76d | 4 Dec 2026 | 2981557 |
+| Worker staging preview | staging | not redeployed on 4 Dec (build values not confirmed) | last 3 Dec | unknown |
+| whispersapi | production | #5 | 25 Nov 2026 | not redeployed |
+| whispersapi | staging | #12 | 1 Dec 2026 | not redeployed (needs owner env file) |
+| Migrations | staging | through 0017 | 4 Dec 2026 | 2981557 |
+| Migrations | production | through 0013 | unchanged | n/a |
+
 ## 2. Current repository and deployments
 
 ### 2.1 GitHub state
@@ -242,10 +268,10 @@ These are genuine future work items, not claims that a current public emergency 
 
 These are deferred tasks that do not block deployment but improve production observability and operational safety:
 
-1. **Set Sentry error monitoring** — Infrastructure configured, requires `SENTRY_DSN` environment variable. Enables automatic error tracking, session replays, and alert routing in production. Low effort, high observability gain.
-2. **Run k6 load test baseline** — Script fixed and documented. Establishes performance targets (p95 < 500ms, p99 < 1000ms, error rate < 10%). Recommended before high-traffic announcements.
+1. **Install error tracking (Sentry or equivalent).** Not installed. Needs a DSN, a package, and initialisation in the Worker and the backend. Until then, logs are console lines only.
+2. **Repeat the load test** against staging after any backend change. A staging baseline exists in docs/load-testing.md; production has not been tested and needs owner approval.
 3. **Review incident runbook** — `docs/runbook-incidents.md` documents P1-P4 response procedures. Recommended reading for operators.
-4. **Run staging intake tests** — `INTAKE_TESTING_GUIDE.md` provides 6-scenario walkthrough. Validates end-to-end flow in staging before production incidents occur.
+4. **Write a staging intake walkthrough** from the real code. The earlier guide (INTAKE_TESTING_GUIDE.md) had wrong field names and was deleted.
 
 ## 11. Items explicitly not done
 

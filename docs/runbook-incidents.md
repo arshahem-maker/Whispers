@@ -23,7 +23,7 @@ This document outlines response procedures for common production incidents affec
 ### Immediate Action (First 5 minutes)
 
 1. **Verify the outage**
-   - Check live intake status: `curl https://[staging-or-production]/api/health`
+   - Check the public report page: `curl -s -o /dev/null -w "%{http_code}\n" https://whispers-neon-pilot.whispers-by-arsh.workers.dev/report` (expect 200; the page says whether real reporting is open)
    - Check error logs: Search for "liveIntakeReadiness_failed" or "release_state_unavailable"
 
 2. **Check database connectivity**
@@ -67,11 +67,12 @@ This document outlines response procedures for common production incidents affec
 **If gate is not set correctly:**
 1. Verify `DATABASE_URL` and `WHISPERS_LIVE_INTAKE_ENABLED` are set
 2. Restart the Worker/application
-3. Re-enable intake: `UPDATE public.whispers_release SET live_intake = true WHERE id='pilot'`
+3. Kill switch (general intake only; the partner demo is unaffected): `node --env-file=<ignored env file> scripts/rollback-intake.mjs --target production --apply`, after reading the dry run first.
+4. Re-enable intake: `UPDATE public.whispers_release SET live_intake = true WHERE id='pilot'`
 
 **If a recent deployment broke intake:**
 1. Identify the last working deployment
-2. Rollback using: `wrangler deployments rollback --message "Rollback due to intake failure"`
+2. Roll the Worker back: `npx wrangler@4.171.0 rollback <version-id> --config wrangler.production.jsonc` (get the previous id from `npx wrangler@4.171.0 deployments list --config wrangler.production.jsonc`)
 3. Wait for rollback to complete (2-5 minutes)
 4. Verify intake is working again
 
@@ -148,9 +149,7 @@ This document outlines response procedures for common production incidents affec
 
 ### Recovery Steps
 
-1. **Enable Sentry monitoring:**
-   - Set `SENTRY_DSN` environment variable
-   - Errors will be automatically captured and reported
+1. **Error tracking is not installed.** Logs are console lines only (see progress.md, Things to do later).
 
 2. **Set up log aggregation:**
    - Forward logs to a centralized logging service
@@ -172,9 +171,8 @@ This document outlines response procedures for common production incidents affec
 
 ## Prevention Checklist
 
-- [ ] Environment variables validated at startup (`ensureEnvironment()`)
-- [ ] Database connection pool sized appropriately (max: 25)
-- [ ] Error logging enabled (Sentry or equivalent)
+- [ ] Database connection pool settings reviewed against load-test evidence (currently max 3)
+- [ ] Error tracking installed (not yet; console logging only)
 - [ ] Pre-deploy health checks running
 - [ ] Load tests passing before production deployment
 - [ ] Integration tests covering database gates and intake flow

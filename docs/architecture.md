@@ -85,7 +85,7 @@ Deleted (12 months after removal)
 
 Application errors use:
 
-1. **Error logging** (placeholder for Sentry)
+1. **Error logging**: structured console lines only; no error tracker is installed
 2. **Retry logic** with exponential backoff
 3. **Environment validation** at startup
 4. **Fire-and-forget** promise error handling in React components
@@ -113,7 +113,7 @@ User fills form
      ↓
 Client generates private code (CSPRNG)
      ↓
-POST /api/submit-report
+Server function in src/lib/whispers/pilot.functions.ts, forwarded to the backend /submit route
      ↓
 Server stores report with SHA-256(code) hash
      ↓
@@ -143,7 +143,7 @@ User enters private code
      ↓
 Client hashes code with SHA-256
      ↓
-GET /api/report?code_hash=...
+Server function in src/lib/whispers/pilot.functions.ts, forwarded to the backend /receipt route
      ↓
 Server retrieves report
      ↓
@@ -217,7 +217,7 @@ See `docs/runbook-incidents.md` for:
 
 - [ ] Voice reporting (Cloudflare Workers AI transcription)
 - [ ] Translation layer (Google Cloud Translation)
-- [ ] Sentry integration (error tracking)
+- [ ] Error tracker (not installed; see progress.md, Things to do later)
 - [ ] Load testing (k6 baseline)
 
 ### Deferred
@@ -230,5 +230,5 @@ See `docs/runbook-incidents.md` for:
 
 - **Governance**: `docs/governance/`
 - **Database Migrations**: `drizzle/neon/`
-- **Testing Guide**: `INTAKE_TESTING_GUIDE.md`
+- **Staging intake walkthrough**: not yet rewritten; see progress.md, Things to do later
 - **Incident Runbook**: `docs/runbook-incidents.md`

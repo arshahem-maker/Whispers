@@ -7,7 +7,20 @@ gate remains closed: it is not anonymous public intake, is not continuously
 monitored, and does not promise a response. The separate owner-demo build is
 fictional and browser-only. Neither mode is an emergency service.
 
-## Live status — 1 December 2026
+## Live status — 4 December 2026
+
+- **Production (demo only):** the public site serves the fictional demo. Real public reporting is closed. `/report` says so.
+- **Production database:** real intake switch is off. The production backend (deployment #5, 25 Nov) does not have the intake flag set.
+- **Staging:** the real intake switch is off (turned off on 4 December). The staging backend is still deployment #12 (1 Dec), which runs the older gate.
+- **Worker:** production version 4e1bc76d (4 Dec). Its scheduled tasks were removed; retention runs from the hourly Neon trigger on the backend.
+- **Retention:** 12-month and 24-month cleanup functions are applied to staging, wired into the hourly job, and not yet on production.
+- **Load test:** a staging baseline is recorded in docs/load-testing.md.
+
+What is not yet true: error tracking is not installed; the production backend does not run the current code; voice and translation are unavailable in Neon mode.
+
+See progress.md, "Corrections — 4 December 2026", for what was wrong earlier.
+
+## Previous live status — 1 December 2026 (superseded)
 
 - Production is at <https://whispers-neon-pilot.whispers-by-arsh.workers.dev>.
   Its public home and partner pages lead to the separate fictional browser demo;
