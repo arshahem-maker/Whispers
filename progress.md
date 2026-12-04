@@ -38,8 +38,8 @@ These records were wrong or overstated and have been corrected:
 |---|---|---|---|---|
 | Worker whispers-neon-pilot | production | 4e1bc76d | 4 Dec 2026 | 2981557 |
 | Worker staging preview | staging | same Worker script as production; shares the rotated WHISPERS_BACKEND_SECRET | 4 Dec 2026 | unchanged build |
-| whispersapi | production | #6 | 4 Dec 2026 00:14 UTC | 50f013 (main, after PR #77); backend secret rotated |
-| whispersapi | staging | #13 | 4 Dec 2026 00:13 UTC | 50f013 (main); backend secret rotated; partner-demo tester list unset |
+| whispersapi | production | #6 | 4 Dec 2026 00:14 UTC | 50c1013 (main, after PR #77); backend secret rotated |
+| whispersapi | staging | #13 | 4 Dec 2026 00:13 UTC | 50c1013 (main); backend secret rotated; partner-demo tester list unset |
 | Migrations | staging | through 0017 | 4 Dec 2026 | 2981557 |
 | Migrations | production | through 0013 | unchanged | n/a |
 
