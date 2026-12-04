@@ -26,10 +26,10 @@ function parseDsn(dsn: string): { endpoint: string; publicKey: string } | undefi
 export function sendSentryEvent(
   dsn: string | undefined,
   event: { level: SentryLevel; message: string; operation: string; logger: string; extra?: Record<string, string | undefined> },
-): void {
-  if (!dsn) return;
+): Promise<void> {
+  if (!dsn) return Promise.resolve();
   const target = parseDsn(dsn);
-  if (!target) return;
+  if (!target) return Promise.resolve();
   try {
     const eventId = crypto.randomUUID().replace(/-/g, "");
     const payload = {
@@ -47,15 +47,16 @@ export function sendSentryEvent(
       JSON.stringify({ type: "event" }),
       JSON.stringify(payload),
     ].join("\n");
-    void fetch(target.endpoint, {
+    return fetch(target.endpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/x-sentry-envelope",
         "X-Sentry-Auth": `Sentry sentry_version=7, sentry_key=${target.publicKey}, sentry_client=whispers/1.0`,
       },
       body: envelope,
-    }).catch(() => undefined);
+    }).then(() => undefined, () => undefined);
   } catch {
     // Error reporting must never break the request that produced the error.
   }
+  return Promise.resolve();
 }
