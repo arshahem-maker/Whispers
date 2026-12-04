@@ -34,6 +34,7 @@ const migrations = [
   "drizzle/neon/0015_single_retention_extension.sql",
   "drizzle/neon/0016_removed_report_retention_12m.sql",
   "drizzle/neon/0017_audit_log_retention_24m.sql",
+  "drizzle/neon/0018_app_runtime_role.sql",
 ];
 const aliases = new Map([
   ["drizzle/neon/0006_pilot_release_blockers.sql", "drizzle/proposed/0006_pilot_release_blockers.sql"],
