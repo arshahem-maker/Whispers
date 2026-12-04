@@ -1,4 +1,6 @@
-# Legitimate interest assessment (DRAFT for owner sign-off)
+# Legitimate interest assessment
+
+Approved by the owner, Arsh Ahmed, on 4 December 2026, in these words: "I approve the legitimate-interest assessment as written." The approval covers the text of this document as it stands in this commit.
 
 Controller: Arsh Ahmed, Milan, Italy. This assessment records the reasoning behind the chosen legal basis. It is not legal advice; the owner has chosen to rely on legitimate interest and should keep this record with the privacy notice.
 
