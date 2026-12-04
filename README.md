@@ -34,7 +34,7 @@ See progress.md, "Corrections — 4 December 2026", for what was wrong earlier.
   and clears them when the tab is refreshed or closed. Its banner now says
   “Browser-only demonstration.”
 - Staging is at
-  <https://staging-neon-whispers-neon-pilot.whispers-by-arsh.workers.dev>.
+  <https://whispers-neon-pilot-staging.whispers-by-arsh.workers.dev>.
   The Preview is intentionally public by URL; the connected reviewer workspace
   still requires an invited Google account. Its new `/neon-demo` page accepts
   only three predefined fictional scenarios and stores them in a separate
@@ -126,7 +126,7 @@ deployment record.
   privacy, safeguarding, language, and security work before public use. The hosted
   `workers.dev` site is a
   public staging preview at
-  <https://staging-neon-whispers-neon-pilot.whispers-by-arsh.workers.dev>.
+  <https://whispers-neon-pilot-staging.whispers-by-arsh.workers.dev>.
   Its latest version URL is
   <https://89a8a8ee-whispers-neon-pilot.whispers-by-arsh.workers.dev>.
   Cloudflare marks it `noindex`; anyone with the URL can visit it. On this

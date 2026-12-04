@@ -2,7 +2,7 @@
 export const PUBLIC_DEMO_URL = "https://owner-demo-whispers-neon-pilot.whispers-by-arsh.workers.dev";
 
 /** Public synthetic-only Neon write demonstration hosted on the isolated staging Worker. */
-export const PUBLIC_NEON_DEMO_URL = "https://staging-neon-whispers-neon-pilot.whispers-by-arsh.workers.dev/neon-demo";
+export const PUBLIC_NEON_DEMO_URL = "https://whispers-neon-pilot-staging.whispers-by-arsh.workers.dev/neon-demo";
 
 /**
  * Production shows only the fictional demonstration unless the build sets

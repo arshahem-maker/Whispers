@@ -7,7 +7,7 @@
 Against staging (the default for approved runs):
 
 ```bash
-k6 run -e BASE_URL=https://staging-neon-whispers-neon-pilot.whispers-by-arsh.workers.dev scripts/load-test.k6.js
+k6 run -e BASE_URL=https://whispers-neon-pilot-staging.whispers-by-arsh.workers.dev scripts/load-test.k6.js
 ```
 
 Locally: k6 resolves `localhost` to IPv4 only, and Vite on macOS may listen on IPv6 only. Use 127.0.0.1 explicitly:
