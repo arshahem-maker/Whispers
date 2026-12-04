@@ -32,6 +32,7 @@ These records were wrong or overstated and have been corrected:
 - **The backend secret was rotated twice on 4 December** (second time to add Sentry). Both backends and the Worker use the current value; the earlier env files were deleted after each deploy. The staging partner-demo tester was removed by the first redeploy and restored by the second, to the only staging Neon Auth user (the owner account).
 - **The staging preview was rebuilt on 4 December** with the staging Neon Auth URL, so it now serves /privacy.
 - **AGENTS.md was corrected on 4 December** (owner-authorised): the Lovable project is deleted, and the legacy-service bullet no longer says it remains.
+- **Runtime database role is live on production and staging (4 December).** Migration 0018 is applied through the runner on both. whispers_app has no RLS bypass and no DDL rights; each RLS table has an explicit whispers_app policy, so behaviour is unchanged. The backends connect as whispers_app, the Worker's DATABASE_URL secret is the production runtime URL, and the public updates page renders through that role. The owner role remains for migrations only. The earlier rehearsal note below is superseded.
 - **Restricted database role rehearsed on 4 December (local Postgres 17, not deployed).** A non-owner app role with ordinary grants sees 0 reports and no whispers_release row, because row-level security hides everything without a signed-in session. The app relies on the owner role, which bypasses RLS. A production restricted role therefore needs either BYPASSRLS (not grantable to the Neon owner role here) or rewritten policies and queries. Decision: keep the current controls (GitHub ruleset, guarded deploy script, migration runner acknowledgement) until a paid plan allows protected branches.
 - **Production migrations 0015 to 0017 were applied on 4 December** through the runner after a dry run; production ledger ends at 0017 and production intake stays closed.
 - **Database tests were run locally in Docker on 4 December:** test-pilot-db.sh, test-neon-db.sh and test-neon-import.sh all pass.
@@ -43,8 +44,10 @@ These records were wrong or overstated and have been corrected:
 | Worker whispers-neon-pilot | production | 4e1bc76d | 4 Dec 2026 | 2981557 |
 | Worker staging preview | staging | rebuilt on the same Worker script (shares production secrets, including SENTRY_DSN, which is the production project) | 4 Dec 2026 | c0c055b |
 | Worker production | production | 8ebd6c95 (privacy page, Worker Sentry reporting) | 4 Dec 2026 | c0c055b |
-| whispersapi | production | #8 | 4 Dec 2026 18:56 UTC | main at c029092 (includes the shared Sentry sender); backend secret rotated (third time); SENTRY_DSN set |
-| whispersapi | staging | #15 | 4 Dec 2026 18:56 UTC | main at c029092; backend secret rotated (third time); SENTRY_DSN set; partner tester is the owner account |
+| whispersapi | production | #9 | 4 Dec 2026 20:05 UTC | main at 04d0689; connects as whispers_app (runtime role); backend secret rotated (fourth time) |
+| whispersapi | production (superseded) | #8 | 4 Dec 2026 18:56 UTC | main at c029092 (includes the shared Sentry sender); backend secret rotated (third time); SENTRY_DSN set |
+| whispersapi | staging | #16 | 4 Dec 2026 19:28 UTC | main at 04d0689; connects as whispers_app (runtime role); 20:00 retention run succeeded on the runtime role |
+| whispersapi | staging (superseded) | #15 | 4 Dec 2026 18:56 UTC | main at c029092; backend secret rotated (third time); SENTRY_DSN set; partner tester is the owner account |
 | Migrations | staging | through 0017 | 4 Dec 2026 | 2981557 |
 | Migrations | production | through 0013 | unchanged | n/a |
 
