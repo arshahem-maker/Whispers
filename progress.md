@@ -28,7 +28,9 @@ These records were wrong or overstated and have been corrected:
 - **Ten commits reached main without a pull request** after PR #70 (7a75983, f3accbb, eedde60, a7c24e1, e5acf4a, 23944b6, 98280e1, 32b71d4, c73adb8, 767276a). From 4 December a GitHub ruleset requires a pull request and the "checks" status for main.
 - **The earlier check-wait loop could not see results** (it compared the wrong field), so its "all checks passed" message was not a real check.
 - **Operator identity** in the production record is now "Arsh Ahmed, acting as an individual (natural person)", matching governance.
-- **Neon branch protection for production could not be enabled** (plan limit reached).
+- **Neon branch protection for production could not be enabled.** The plan allows no protected branches (the account has two projects and neither has one), so the limit is the plan, not a key restriction. No spend was made or needed.
+- **Production migrations 0015 to 0017 were applied on 4 December** through the runner after a dry run; production ledger ends at 0017 and production intake stays closed.
+- **Database tests were run locally in Docker on 4 December:** test-pilot-db.sh, test-neon-db.sh and test-neon-import.sh all pass.
 
 ## Deployment ledger (4 December 2026)
 
