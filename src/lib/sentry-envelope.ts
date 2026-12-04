@@ -27,9 +27,13 @@ export function sendSentryEvent(
   dsn: string | undefined,
   event: { level: SentryLevel; message: string; operation: string; logger: string; extra?: Record<string, string | undefined> },
 ): Promise<void> {
+  // Without a DSN, reporting is off. This is normal and is not logged.
   if (!dsn) return Promise.resolve();
   const target = parseDsn(dsn);
-  if (!target) return Promise.resolve();
+  if (!target) {
+    console.error(JSON.stringify({ sentry: "DSN could not be parsed", operation: event.operation }));
+    return Promise.resolve();
+  }
   try {
     const eventId = crypto.randomUUID().replace(/-/g, "");
     const payload = {
@@ -62,8 +66,9 @@ export function sendSentryEvent(
         console.error(JSON.stringify({ sentry: "envelope send failed", message: error instanceof Error ? error.message : String(error) }));
       },
     );
-  } catch {
+  } catch (error) {
     // Error reporting must never break the request that produced the error.
+    console.error(JSON.stringify({ sentry: "send setup failed", message: error instanceof Error ? error.message : String(error) }));
   }
   return Promise.resolve();
 }
