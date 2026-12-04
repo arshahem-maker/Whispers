@@ -30,10 +30,14 @@ export const submitAnonymousNeonReport = createServerFn({ method: "POST" })
     setResponseHeader("Cache-Control", "no-store");
     if (process.env["WHISPERS_PILOT_BACKEND"] !== "neon") throw new Error("Neon reporting is unavailable.");
     const { callWhispersBackend } = await import("./backend-forward.server");
-    const forwarded = callWhispersBackend("/submit", data, null);
+    const request = getRequest();
+    // The visitor's address is passed only to the backend, which uses a hash of it for a limit.
+    const address = request.headers.get("cf-connecting-ip");
+    const extra = address ? { "X-Whispers-Client-Address": address } : undefined;
+    const forwarded = callWhispersBackend("/submit", data, null, extra);
     if (forwarded) return (await forwarded) as { accepted: true };
     const { submitNeonPilot } = await import("./neon-citizen.server");
-    return submitNeonPilot(data, getRequest());
+    return submitNeonPilot(data, request);
   });
 
 export const submitPublicNeonDemo = createServerFn({ method: "POST" })

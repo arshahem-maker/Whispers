@@ -2,12 +2,14 @@ export function callWhispersBackend(
   path: "/receipt" | "/submit" | "/intake-status" | "/public-demo",
   data: object,
   authorization?: string | null,
+  extraHeaders?: Record<string, string>,
 ): Promise<unknown> | undefined {
   const backend = process.env["WHISPERS_BACKEND_URL"];
   const secret = process.env["WHISPERS_BACKEND_SECRET"];
   if (!backend || !secret) return undefined;
   const headers = new Headers({ "Content-Type": "application/json", "X-Whispers-Backend": secret });
   if (authorization) headers.set("Authorization", authorization);
+  for (const [key, value] of Object.entries(extraHeaders ?? {})) headers.set(key, value);
   return fetch(new URL(path, backend), {
     method: "POST",
     headers,
