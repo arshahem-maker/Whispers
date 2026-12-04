@@ -24,6 +24,8 @@ export default defineConfig({
         // Staging-only allowlist. Missing means no connected pilot submissions
         // are accepted; production must not need this setting to provision.
         WHISPERS_PILOT_TESTER_IDS: { value: process.env.WHISPERS_PILOT_TESTER_IDS, required: false },
+        // Error reports go to Sentry when set. Only operation names and error messages are sent.
+        SENTRY_DSN: { value: process.env.SENTRY_DSN, required: false },
       },
     },
     hello: { name: "Whispers database health", source: "./hello.ts" },
