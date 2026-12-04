@@ -145,6 +145,10 @@ export default {
       return withSecurityHeaders(request, new Response(null, { status: 308, headers: { ...headers, Location: url.href } }));
     }
     try {
+      // Temporary self-test for Sentry: throws only while the WHISPERS_SELFTEST_ERROR secret is set.
+      if (url.pathname === "/api/public/sentry-selftest" && process.env["WHISPERS_SELFTEST_ERROR"] === "1") {
+        throw new Error("Whispers Worker self-test (safe to ignore)");
+      }
       const backend = process.env["WHISPERS_BACKEND_URL"];
       const secret = process.env["WHISPERS_BACKEND_SECRET"];
       const photo = url.pathname === "/api/public/neon-photo";
