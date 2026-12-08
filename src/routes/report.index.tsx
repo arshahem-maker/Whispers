@@ -57,8 +57,8 @@ function ReportSteps() {
   return (
     <CitizenShell sensitive hideNav>
       {CONNECTED_BACKEND && <section className="card p-4 mb-5">
-        <h2>{tr("Want to verify Neon storage?")}</h2>
-        <p className="mt-2">{tr("Use the public fictional test form. It stores only predefined synthetic scenarios in a separate staging table.")}</p>
+        <h2>{tr("Need a storage test without sending a report?")}</h2>
+        <p className="mt-2">{tr("This form sends reports to production for authorized review. No response is guaranteed, and Whispers is not an emergency service. To test storage without creating a production report, use the separate public fictional test form; it stores only predefined synthetic scenarios in staging.")}</p>
         <a href={PUBLIC_NEON_DEMO_URL} className="btn btn-secondary w-full mt-3">{tr("Open the Neon storage test")}</a>
       </section>}
       {step === 1 ? <StepOne onNext={() => navigate({ to: "/report", search: { step: 2 } })} /> :

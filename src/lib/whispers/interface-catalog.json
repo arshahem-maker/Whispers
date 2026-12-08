@@ -604,8 +604,8 @@
   "This browser-only demonstration is for fictional test information. It is saved in this browser and never sent to a connected reporting service.",
   "Try the fictional browser demo",
   "Try the fictional browser-only demo",
-  "Use the public fictional test form. It stores only predefined synthetic scenarios in a separate staging table.",
+  "This form sends reports to production for authorized review. No response is guaranteed, and Whispers is not an emergency service. To test storage without creating a production report, use the separate public fictional test form; it stores only predefined synthetic scenarios in staging.",
   "Use your private code to check your report. Staff review reports when available, but no one continuously monitors submissions and no response is guaranteed.",
-  "Want to verify Neon storage?",
+  "Need a storage test without sending a report?",
   "What a photo shows can identify people or places. The connected staging pilot currently does not accept photos."
 ]
