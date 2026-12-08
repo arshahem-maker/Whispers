@@ -1,4 +1,5 @@
 import { execFile as execFileCallback } from "node:child_process";
+import { readFile } from "node:fs/promises";
 import { promisify } from "node:util";
 
 const execFile = promisify(execFileCallback);
@@ -39,7 +40,24 @@ async function run(command, args) {
   return stdout.trim();
 }
 
+async function productionIntakeFlag() {
+  if (process.env.VITE_WHISPERS_REAL_INTAKE_OPEN !== undefined) {
+    return process.env.VITE_WHISPERS_REAL_INTAKE_OPEN;
+  }
+  const contents = await readFile(".env.production", "utf8");
+  const entry = contents.match(/^\s*VITE_WHISPERS_REAL_INTAKE_OPEN\s*=\s*(.*?)\s*$/m);
+  return entry?.[1]?.replace(/^(["'])(.*)\1$/, "$2");
+}
+
 const checks = [
+  {
+    name: "production public intake build flag is explicitly open",
+    fn: async () => {
+      if ((await productionIntakeFlag()) !== "true") {
+        throw new Error("VITE_WHISPERS_REAL_INTAKE_OPEN must be true in the deploy environment or .env.production");
+      }
+    },
+  },
   {
     name: "on main with a clean working tree",
     fn: async () => {
