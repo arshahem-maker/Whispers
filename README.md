@@ -10,7 +10,7 @@ Whispers is a deployed humanitarian reporting and review application. It is not 
 - **Production Worker:** Cloudflare version `7abc13b3-1f81-4dae-a7a8-eaee3c49d2dc` is deployed to 100% of traffic as of 8 December. `/report` was reloaded after deployment and showed the connected reporting form.
 - **Staging:** [staging report form](https://whispers-neon-pilot-staging.whispers-by-arsh.workers.dev/report) and [fixed-scenario Neon test](https://whispers-neon-pilot-staging.whispers-by-arsh.workers.dev/neon-demo). The public test stores one of three fictional scenarios in a separate staging table with 24-hour expiry.
 - **Browser demonstration:** [owner demo](https://owner-demo-whispers-neon-pilot.whispers-by-arsh.workers.dev/report) stores fictional reports in browser memory only.
-- **Repository:** `main` at merge commit `0733f78` as of 8 December. PRs #113–#117 merged the intake fixes, build guard, copy clarification, deployment record, and pending dependency updates. There are no open PRs or issues.
+- **Repository:** GitHub `main` is synchronized with `origin/main`. PRs #113–#118 merged the intake fixes, build guard, copy clarification, deployment and status records, and pending dependency updates. There are no open PRs or issues.
 - **Production verification:** the already stored software-verification report was opened again after the latest deployment using its private code. The receipt lookup returned the saved report with status “Received.” No second report was submitted.
 - **Backend deployment:** production Neon Function `whispersapi` was updated to deployment #16 on 8 December; existing environment variables were preserved.
 
