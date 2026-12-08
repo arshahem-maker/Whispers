@@ -1,13 +1,13 @@
 # Whispers project progress and current-state record
 
-**Last reviewed:** 8 December 2026
+**Last reviewed:** 9 December 2026
 **Repository:** [`arshahem-maker/Whispers`](https://github.com/arshahem-maker/Whispers)  
 **Purpose:** One detailed, dated account of the maintained source, deployed experiences, work completed, evidence, known limits, and deliberately deferred work.  
 **Source of truth:** The GitHub repository and the deployment records listed below. Old dated paragraphs in other documents are historical snapshots; when they conflict with this file's current-state section, use the newer snapshot and verify the live deployment before acting.
 
 ## 1. Executive summary
 
-**Reviewed 8 December 2026.** GitHub `main` is synchronized with `origin/main` and clean (PRs #113–#118 merged). The production site accepts anonymous submissions and its Neon release row has `live_intake = true`. Initially, production submissions failed because the quota function rejected the `anon:` and `anon-ip:` bucket names used by anonymous intake. Migration `0019_anonymous_intake_quota_buckets.sql` was applied through the guarded migration runner to staging and production. On staging, a transaction test accepted the two anonymous prefixes and the pre-existing `intake:` prefix, then rolled back.
+**Reviewed 9 December 2026.** GitHub `main` is synchronized with `origin/main` and clean. The production site accepts anonymous submissions and its Neon release row has `live_intake = true`. Initially, production submissions failed because the quota function rejected the `anon:` and `anon-ip:` bucket names used by anonymous intake. Migration `0019_anonymous_intake_quota_buckets.sql` was applied through the guarded migration runner to staging and production. On staging, a transaction test accepted the two anonymous prefixes and the pre-existing `intake:` prefix, then rolled back.
 
 After the production migration, one truthful software-verification report was submitted. It explicitly states that no humanitarian incident is being reported and no assistance or emergency response is requested. The production receipt confirmed acceptance, and the private-code lookup displayed the saved report. The private code was supplied to the owner in chat and is not recorded in this public repository. No sensitive details, location, or attachments were included.
 
@@ -17,7 +17,9 @@ The owner demo remains browser-only and uses fictional information. Dedicated st
 
 Cloudflare production Worker `7abc13b3-1f81-4dae-a7a8-eaee3c49d2dc` serves 100% of traffic after the 8 December redeploy. Production Neon Function `whispersapi` is at deployment #16. PR #113 merged the copy, missing-release fail-closed, quota transaction rollback, migration, and dependency-audit fixes. PR #114 made the production intake build flag explicit and added a deploy-time check to prevent a closed-mode build. PR #115 clarified the production and staging paths, PR #116 recorded the deployment, and PR #117 consolidated five Dependabot updates while retaining the fixed minimatch version. All five older Dependabot PRs were closed as superseded. GitHub has no open PRs or issues. The form now explains that the adjacent fictional Neon storage test writes only to staging, while production reports go to production Neon for authorized review.
 
-The dated sections below preserve historical evidence. When a historical statement conflicts with this 8 December snapshot, use the snapshot and verify the live environment before acting.
+The dated sections below preserve historical evidence. When a historical statement conflicts with this 9 December snapshot, use the snapshot and verify the live environment before acting.
+
+On 9 December, the existing production verification report was retrieved again and still showed “Received”; no second production report was created. A predefined fictional scenario was saved through the isolated staging test and is set to expire after 24 hours. The public sitemap endpoint now responds successfully while the workers.dev no-index policy remains active. Voice is still disabled: the public API routes return 503 and no recording/upload/transcription path or Workers AI binding is deployed. See the roadmap and `docs/migration/voice-translation-provider.md` for current status and the implementation checklist.
 
 ## Corrections — 4 December 2026
 

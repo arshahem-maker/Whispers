@@ -1,8 +1,16 @@
 # Whispers release roadmap
 
-Status checked 26 November 2026. This roadmap describes the maintained `staging/neon` branch, its live Neon-backed staging preview with a restricted one-account real-information path, and the isolated owner-run fictional demo. Staging is not an open public or organization-backed reporting service.
+**Current status reviewed 9 December 2026.** This roadmap's current section is refreshed against the maintained GitHub `main` branch and live production/staging services. The detailed dated material below is retained as historical evidence and must not be used as current operational guidance. For the full deployment ledger and work history, see [progress.md](progress.md); the project README contains the concise live status.
 
-## Current state
+## Current state — 9 December 2026
+
+- GitHub `main` is synchronized with `origin/main`; the working tree was clean at the start of this update. The production Cloudflare Worker serves 100% of traffic, production Neon `whispersapi` deployment #16 is active, and the production report lookup returned the saved software-verification report as “Received.”
+- Production `/report` accepts anonymous reports into Neon for authorized review. Reports are not automatically published, no response is guaranteed, and Whispers is not an emergency service. A separate public staging page stores only predefined fictional test scenarios with 24-hour expiry.
+- `/sitemap.xml` now returns a sitemap of public information pages and is declared in `robots.txt`. The `noindex, nofollow` policy remains in place for the workers.dev site; this change does not opt pages into search results.
+- Voice reporting and interface translation remain unavailable in Neon mode. The two voice API routes return HTTP 503; there is no microphone/recording UI, audio upload, transcription path, or Workers AI binding. See [the provider and voice readiness plan](docs/migration/voice-translation-provider.md).
+- Human testing by an independent person, a custom domain, and search indexing remain future work. The staging synthetic submission was confirmed stored on 9 December and expires automatically.
+
+## Historical snapshot — 26 November 2026 (superseded)
 
 - The Neon implementation from `staging/neon` was merged into GitHub `main` via PR #2 on 26 November 2026 (merge commit `43d890b`). On 26 November, the staging preview was refreshed from the connected-build candidate and served Cloudflare version `1103ea61`; its route and header checks are recorded in `TESTING-RESULTS.md`. The separate production Worker was not changed.
 - Owner-run demo safeguards were later merged from `staging/neon` via [PR #8](https://github.com/arshahem-maker/Whispers/pull/8) as `988e1cd`; GitHub Verify passed on the merge commit in [run 45802150296](https://github.com/arshahem-maker/Whispers/actions/runs/45802150296). The isolated preview is built from source revision `2d2976c` and does not deploy production.
@@ -16,7 +24,13 @@ Status checked 26 November 2026. This roadmap describes the maintained `staging/
 - Lovable remains an unpublished legacy copy with its managed Supabase database enabled. It is not the source of truth for this Neon branch. Do not disable it until remaining configuration and historical metadata have a reviewed disposition.
 - Translation preparation and voice are unavailable in the Neon app path. Realtime is provisioned but not used by the app. Do not advertise these as available.
 
-## Work that can be completed in code
+## Historical backlog — 26 November 2026 (superseded)
+
+The following lists were part of the 26 November plan. Some items have since
+been completed or changed; do not treat them as the current backlog without
+checking `progress.md` and the live environment.
+
+### Work that can be completed in code
 
 1. Keep user-facing language accurate for each mode: the owner-run browser demo, one-account restricted real-information staging, and any future organization-backed release.
 2. Add partner-evaluation information that does not invite the public to submit cases or collect sensitive details.
@@ -25,7 +39,7 @@ Status checked 26 November 2026. This roadmap describes the maintained `staging/
 5. Add isolated synthetic end-to-end checks for submission, reviewer scoping, removal, scheduled expiry, and restore. Never use real case information as test data.
 6. Keep CI and test results tied to the exact current commit. Distinguish the owner-run synthetic browser flow from the Neon-backed staging service; do not describe staging as open public or organization-backed operations.
 
-## Work requiring a responsible human or external account
+### Work requiring a responsible human or external account
 
 1. Legal operator confirmed by the owner (3 December 2026): Arsh Ahmed, an individual based in Milan, Italy, responsible for the service. Recorded in `docs/governance/operator-and-responsibility.md`. Privacy contact confirmed (arshahem@gmail.com, owner-approved for now). Legal basis: legitimate interest, assessed and signed in `docs/governance/legitimate-interest-assessment.md` (3 December 2026). Processor agreements: Cloudflare and Neon, accepted by the owner. Production database region confirmed: eu-central-1 (Frankfurt), same as staging. Legal review of privacy notice: completed (3 December 2026). Still open: the retention defaults in `docs/governance/retention-defaults.md`, which need owner approval and implementation.
 2. Monitoring and response described as it actually runs (3 December 2026): the owner and invited reviewers and experts read reports when they are able to, with no response-time promise. The published text must say so, and say that the platform is not an emergency service. Recorded in `docs/governance/monitoring-and-response.md`. Staging is not open for other people to submit.

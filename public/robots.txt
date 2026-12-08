@@ -12,3 +12,5 @@ Allow: /
 
 User-agent: *
 Allow: /
+
+Sitemap: https://whispers-neon-pilot.whispers-by-arsh.workers.dev/sitemap.xml
