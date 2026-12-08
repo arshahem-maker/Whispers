@@ -65,12 +65,12 @@ describe("liveIntakeReadiness", () => {
     expect(readiness.missing).toEqual(["server_enable_flag"]);
   });
 
-  it("is ready with the flag set and no operator, reviews or second reviewer", async () => {
+  it("is not ready when the release row is missing", async () => {
     process.env["WHISPERS_LIVE_INTAKE_ENABLED"] = "true";
     mockReleaseRow([]);
     const readiness = await liveIntakeReadiness();
-    expect(readiness.ready).toBe(true);
-    expect(readiness.missing).toEqual([]);
+    expect(readiness.ready).toBe(false);
+    expect(readiness.missing).toEqual(["release_state_missing"]);
     expect(readiness.enabled).toBe(false);
   });
 

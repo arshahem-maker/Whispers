@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({
-  quotaAllowed: true,
+  quotaResults: [] as boolean[],
   readinessEnabled: false,
   calls: [] as string[],
 }));
@@ -11,7 +11,7 @@ vi.mock("@/integrations/neon/database.server", () => {
     async (strings: TemplateStringsArray, ...values: unknown[]) => {
       const q = strings.join("?");
       state.calls.push(q);
-      if (q.includes("whispers_reserve_pilot_quota")) return [{ allowed: state.quotaAllowed }];
+      if (q.includes("whispers_reserve_pilot_quota")) return [{ allowed: state.quotaResults.shift() ?? true }];
       if (q.includes("select payload_hash")) return [];
       if (q.includes("insert into public.whispers_reports")) return [{ id: "report-1" }];
       void values;
@@ -53,7 +53,7 @@ const request = new Request("https://example.test/submit");
 
 describe("anonymous public submission", () => {
   beforeEach(() => {
-    state.quotaAllowed = true;
+    state.quotaResults = [];
     state.readinessEnabled = false;
     state.calls = [];
   });
@@ -76,11 +76,13 @@ describe("anonymous public submission", () => {
     expect(state.calls.some((q) => q.includes("'anonymous_submit'"))).toBe(true);
   });
 
-  it("refuses when the per-browser or daily quota is used up", async () => {
-    state.quotaAllowed = false;
+  it("refuses when a later quota is used up before writing a report", async () => {
+    state.quotaResults = [true, true, false];
     await expect(
-      submitNeonPilot({ payload, codeHash, idempotencyKey: "idem-quota-1", fictional: true, quotaKey } as never, request),
+      submitNeonPilot({ payload, codeHash, idempotencyKey: "idem-quota-1", fictional: true, quotaKey } as never,
+        new Request("https://example.test/submit", { headers: { "X-Whispers-Client-Address": "203.0.113.1" } })),
     ).rejects.toThrow(/limit reached/);
+    expect(state.calls.filter((q) => q.includes("whispers_reserve_pilot_quota"))).toHaveLength(3);
     expect(state.calls.some((q) => q.includes("insert into public.whispers_reports"))).toBe(false);
   });
 });

@@ -96,41 +96,51 @@ export async function submitAnonymousNeonReport(input: z.infer<typeof anonymousS
   }
   const payloadHash = await sha256Hex(JSON.stringify(payload) + input.codeHash);
   const db = neonDatabase();
-  const accepted = await db.begin(async (sql) => {
-    await sql`select pg_advisory_xact_lock(hashtextextended(${input.idempotencyKey}, 0))`;
-    const [prior] = await sql<{ payload_hash: string }[]>`
-      select payload_hash from public.whispers_reports where idempotency_key=${input.idempotencyKey}
-    `;
-    if (prior) {
-      if (prior.payload_hash !== payloadHash) throw new Error("This submission conflicts with an earlier draft.");
+  try {
+    await db.begin(async (sql) => {
+      await sql`select pg_advisory_xact_lock(hashtextextended(${input.idempotencyKey}, 0))`;
+      const [prior] = await sql<{ payload_hash: string }[]>`
+        select payload_hash from public.whispers_reports where idempotency_key=${input.idempotencyKey}
+      `;
+      if (prior) {
+        if (prior.payload_hash !== payloadHash) throw new Error("This submission conflicts with an earlier draft.");
+        return true;
+      }
+      const [perBrowser] = await sql<{ allowed: boolean }[]>`
+        select public.whispers_reserve_pilot_quota(${"anon:" + input.quotaKey}, 3, 3600) as allowed
+      `;
+      const [perAddress] = address
+        ? await sql<{ allowed: boolean }[]>`
+          select public.whispers_reserve_pilot_quota(${"anon-ip:" + (await sha256Hex(address))}, 10, 3600) as allowed
+        `
+        : [{ allowed: true }];
+      const [daily] = await sql<{ allowed: boolean }[]>`
+        select public.whispers_reserve_pilot_quota(${"anon:all"}, 500, 86400) as allowed
+      `;
+      if (!perBrowser?.allowed || !perAddress?.allowed || !daily?.allowed) {
+        // Throwing aborts the transaction so earlier quota reservations roll back
+        // when a later quota rejects the same submission.
+        throw new Error("anonymous_submission_quota_exceeded");
+      }
+      const workspace = workspaceFor(payload.countryCode);
+      const body = { ...payload, processingState: "received", evidenceState: "unassessed",
+        sensitivity: payload.category === "safety" || payload.category === "aid_concern" ? "restricted" : "standard",
+        fictional: intakeMode === "fictional", partnerDemo: false };
+      const [report] = await sql<{ id: string }[]>`
+        insert into public.whispers_reports (workspace, body, code_hash, idempotency_key, payload_hash)
+        values (${workspace}, ${sql.json(body)}, ${input.codeHash}, ${input.idempotencyKey}, ${payloadHash}) returning id
+      `;
+      if (!report) throw new Error("Report was not saved.");
+      await sql`insert into public.whispers_audit (action, workspace, target_id)
+        values ('anonymous_submit', ${workspace}, ${report.id})`;
       return true;
+    });
+  } catch (error) {
+    if (error instanceof Error && error.message === "anonymous_submission_quota_exceeded") {
+      throw new Error("Submission limit reached. Please try later.", { cause: error });
     }
-    const [perBrowser] = await sql<{ allowed: boolean }[]>`
-      select public.whispers_reserve_pilot_quota(${"anon:" + input.quotaKey}, 3, 3600) as allowed
-    `;
-    const [perAddress] = address
-      ? await sql<{ allowed: boolean }[]>`
-        select public.whispers_reserve_pilot_quota(${"anon-ip:" + (await sha256Hex(address))}, 10, 3600) as allowed
-      `
-      : [{ allowed: true }];
-    const [daily] = await sql<{ allowed: boolean }[]>`
-      select public.whispers_reserve_pilot_quota(${"anon:all"}, 500, 86400) as allowed
-    `;
-    if (!perBrowser?.allowed || !perAddress?.allowed || !daily?.allowed) return false;
-    const workspace = workspaceFor(payload.countryCode);
-    const body = { ...payload, processingState: "received", evidenceState: "unassessed",
-      sensitivity: payload.category === "safety" || payload.category === "aid_concern" ? "restricted" : "standard",
-      fictional: intakeMode === "fictional", partnerDemo: false };
-    const [report] = await sql<{ id: string }[]>`
-      insert into public.whispers_reports (workspace, body, code_hash, idempotency_key, payload_hash)
-      values (${workspace}, ${sql.json(body)}, ${input.codeHash}, ${input.idempotencyKey}, ${payloadHash}) returning id
-    `;
-    if (!report) throw new Error("Report was not saved.");
-    await sql`insert into public.whispers_audit (action, workspace, target_id)
-      values ('anonymous_submit', ${workspace}, ${report.id})`;
-    return true;
-  });
-  if (!accepted) throw new Error("Submission limit reached. Please try later.");
+    throw error;
+  }
   return { accepted: true as const };
 }
 

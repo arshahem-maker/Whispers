@@ -10,9 +10,9 @@ export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
       { title: "About Whispers" },
-      { name: "description", content: "About the Whispers prototype and its current staging limitations." },
+      { name: "description", content: "About the deployed Whispers reporting application and its current operating limits." },
       { property: "og:title", content: "About Whispers" },
-      { property: "og:description", content: "About the Whispers prototype and its current staging limitations." },
+      { property: "og:description", content: "About the deployed Whispers reporting application and its current operating limits." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },

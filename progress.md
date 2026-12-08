@@ -1,19 +1,23 @@
 # Whispers project progress and current-state record
 
-**Last reviewed:** 3 December 2026
+**Last reviewed:** 8 December 2026
 **Repository:** [`arshahem-maker/Whispers`](https://github.com/arshahem-maker/Whispers)  
 **Purpose:** One detailed, dated account of the maintained source, deployed experiences, work completed, evidence, known limits, and deliberately deferred work.  
 **Source of truth:** The GitHub repository and the deployment records listed below. Old dated paragraphs in other documents are historical snapshots; when they conflict with this file's current-state section, use the newer snapshot and verify the live deployment before acting.
 
 ## 1. Executive summary
 
-Whispers currently has three distinct hosted experiences. The public production site presents a public, fictional-only browser demonstration. Its `/report` route says real reporting is closed and links to the synthetic Neon write test on staging. A separate public owner-demo worker executes the simulated report workflow entirely in the browser. The connected staging Preview has an invited-account pilot plus a public Neon write test that accepts only fixed fictional scenario choices and saves them in a separate staging table. None of these is an emergency response service, and production does not accept real public reports.
+**Reviewed 8 December 2026.** GitHub `main` is `dec742603cf4b22c154d83316ab616c5cc35c7d1`. The production site accepts anonymous submissions and its Neon release row has `live_intake = true`. Initially, production submissions failed because the quota function rejected the `anon:` and `anon-ip:` bucket names used by anonymous intake. Migration `0019_anonymous_intake_quota_buckets.sql` was applied through the guarded migration runner to staging and production. On staging, a transaction test accepted the two anonymous prefixes and the pre-existing `intake:` prefix, then rolled back.
 
-Public fictional submissions are available for demonstrations. The owner-demo submissions remain in the browser tab and disappear when the tab is refreshed or closed. The staging `/neon-demo` form provides a separate Neon persistence demonstration with three hard-coded fictional scenarios, no narrative entry, and scheduled deletion after 24 hours. It is not a report channel. The connected real-information pilot remains limited to an authorized staging account; production's public `/report` route is closed by the production build guard.
+After the production migration, one truthful software-verification report was submitted. It explicitly states that no humanitarian incident is being reported and no assistance or emergency response is requested. The production receipt confirmed acceptance, and the private-code lookup displayed the saved report. The private code was supplied to the owner in chat and is not recorded in this public repository. No sensitive details, location, or attachments were included.
 
-The public Preview URL is intentionally reachable by anyone with its address, as the project owner has explicitly accepted for demonstration. Search indexing and a custom domain are deferred. The public link exposes only the synthetic Neon test form; the pilot still requires an invited account, and real public reporting stays closed.
+Production submissions are stored in Neon and available to authorized reviewers. Contributors receive a private code to check their report. Staff review reports when available. They are not automatically published, no response is guaranteed, and Whispers is not an emergency response service. Unauthenticated access to the reviewer API returns `401`.
 
-The latest copy update removed the stale `/pilot` heading “Connected fictional pilot” from the live build by deploying the current GitHub source. The browser-only banner “Demo — use fictional information.” was replaced in source and across the public demo with “Browser-only demonstration.” The surrounding warnings remain. The project owner did not sign in or submit any report during the 30 November copy and deployment work; no Neon data or intake flags were changed.
+The owner demo remains browser-only and uses fictional information. Dedicated staging is a separate Worker. Its `/neon-demo` endpoint stores one of three fixed fictional scenarios in a staging table with a 24-hour expiry. The staging `live_intake` switch was temporarily enabled for diagnosis and restored to `false`; its public write still failed because the staging backend's server-side enable flag is closed. No staging report row was created by that attempt. The November preview hostname is stale and returns 404; use `whispers-neon-pilot-staging.whispers-by-arsh.workers.dev`.
+
+Cloudflare's latest production Worker deployment observed on 8 December was `9b43351a-855f-4caa-9197-c9b42ef866f2`, serving 100% of traffic. The backend function source has not changed; only the database migration was applied. Five Dependabot pull requests were open on 8 December; their checks failed during `bun audit` on a low-severity `minimatch` advisory, before application checks ran. The working branch pins fixed `minimatch` 11.0.10 and passes local audit. UI copy, missing-release fail-closed behavior, and anonymous quota transaction rollback fixes remain on the working branch until its pull request is merged and deployed.
+
+The dated sections below preserve historical evidence. When a historical statement conflicts with this 8 December snapshot, use the snapshot and verify the live environment before acting.
 
 ## Corrections — 4 December 2026
 

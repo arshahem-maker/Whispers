@@ -137,7 +137,7 @@ function Review() {
     : intakeMode.data?.partnerDemo
       ? tr("Partner demo: real-information submissions are accepted only from the single currently allowlisted account and stay in private staging. Nobody is monitoring them or guaranteeing a reply. Do not include names, contact details, exact locations, other identifying details, sensitive case information, or emergency requests. Photos and public sharing are disabled.")
       : intakeMode.data?.mode === "real"
-        ? tr("Only send information you can share safely. This report is stored for authorized review and is not automatically published. This is not an emergency response service.")
+        ? tr("Anyone can submit without an account. Send only information you can share safely, and leave out names, contact details, exact addresses, and emergency requests. Reports are stored for authorized review and are not published automatically. Staff review them when available, but no response is guaranteed. This is not an emergency response service.")
         : tr("Connected pilot testing accepts fictional information only. Use no real names, locations, or case details.");
 
   return (
