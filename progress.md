@@ -7,7 +7,7 @@
 
 ## 1. Executive summary
 
-**Reviewed 8 December 2026.** GitHub `main` is merge commit `0733f78` (PRs #113–#117). The production site accepts anonymous submissions and its Neon release row has `live_intake = true`. Initially, production submissions failed because the quota function rejected the `anon:` and `anon-ip:` bucket names used by anonymous intake. Migration `0019_anonymous_intake_quota_buckets.sql` was applied through the guarded migration runner to staging and production. On staging, a transaction test accepted the two anonymous prefixes and the pre-existing `intake:` prefix, then rolled back.
+**Reviewed 8 December 2026.** GitHub `main` is synchronized with `origin/main` and clean (PRs #113–#118 merged). The production site accepts anonymous submissions and its Neon release row has `live_intake = true`. Initially, production submissions failed because the quota function rejected the `anon:` and `anon-ip:` bucket names used by anonymous intake. Migration `0019_anonymous_intake_quota_buckets.sql` was applied through the guarded migration runner to staging and production. On staging, a transaction test accepted the two anonymous prefixes and the pre-existing `intake:` prefix, then rolled back.
 
 After the production migration, one truthful software-verification report was submitted. It explicitly states that no humanitarian incident is being reported and no assistance or emergency response is requested. The production receipt confirmed acceptance, and the private-code lookup displayed the saved report. The private code was supplied to the owner in chat and is not recorded in this public repository. No sensitive details, location, or attachments were included.
 
