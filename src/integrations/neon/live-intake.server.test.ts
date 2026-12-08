@@ -137,7 +137,7 @@ describe("live intake readiness", () => {
     vi.stubEnv("WHISPERS_LIVE_INTAKE_ENABLED", "true");
     mockRelease([]);
     const result = await liveIntakeReadiness();
-    expect(result).toMatchObject({ ready: true, enabled: false });
+    expect(result).toMatchObject({ ready: false, enabled: false, missing: ["release_state_missing"] });
     expect(errorSpy).toHaveBeenCalledTimes(1);
     expect(String(errorSpy.mock.calls[0]?.[0])).toContain('"severity":"warning"');
   });

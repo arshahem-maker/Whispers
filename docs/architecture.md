@@ -34,13 +34,14 @@ Connection management with retry logic:
 
 ```
 postgres(DATABASE_URL, {
-  max: 25,              // Connection pool size
+  max: 3,               // Connection pool size
   connect_timeout: 5,   // 5 second timeout
-  prepare: true         // Enable prepared statements
+  prepare: false        // Avoid protocol-level prepare incompatibility
 })
 ```
 
-Error recovery uses exponential backoff with jitter.
+The Worker backend uses the runtime database URL when configured and falls back
+to the platform URL. Error recovery behavior is described in the implementation.
 
 **See**: `src/integrations/neon/database.server.ts`
 

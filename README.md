@@ -1,27 +1,21 @@
 # Whispers
 
-Whispers is a connected humanitarian reporting and review application. The
-maintained staging deployment uses live Neon services. Its restricted,
-one-account staging mode can accept real information, but the public release
-gate remains closed: it is not anonymous public intake, is not continuously
-monitored, and does not promise a response. The separate owner-demo build is
-fictional and browser-only. Neither mode is an emergency service.
+Whispers is a deployed humanitarian reporting and review application. It is not an emergency service and does not promise a response.
 
-## Live status — 4 December 2026
+## Current status — 8 December 2026
 
-- **Production (demo only):** the public site serves the fictional demo. Real public reporting is closed. `/report` says so.
-- **Production database:** real intake switch is off. The production backend (deployment #5, 25 Nov) does not have the intake flag set.
-- **Staging:** the real intake switch is off (turned off on 4 December). The staging backend is still deployment #12 (1 Dec), which runs the older gate.
-- **Worker:** production version 8ebd6c95 (4 Dec). It serves /privacy and reports Worker errors to Sentry. Scheduled tasks were removed; retention runs from the hourly Neon trigger on the backend.
-- **Retention:** 12-month and 24-month cleanup functions are applied to staging and production. Both backends run the current retention job (production #7, staging #14), and scheduled runs succeeded on both on 4 December.
-- **Privacy notice:** published at /privacy and linked from the help page. Its legitimate-interest assessment is still marked DRAFT for owner sign-off.
-- **Load test:** a staging baseline is recorded in docs/load-testing.md.
+- **Production:** [whispers-neon-pilot](https://whispers-neon-pilot.whispers-by-arsh.workers.dev). `/report` accepts anonymous submissions. The production Neon `live_intake` setting is enabled. On 8 December, an explicitly labeled software-verification report (no humanitarian incident) was saved and then retrieved through `/check` with its private code.
+- **Reports:** submissions are stored in Neon for authorized review. They are not published automatically. Contributors can retrieve their own report with its private code. Staff access requires sign-in and an authorized role. Reports are not continuously monitored, no response is guaranteed, and Whispers is not an emergency response service.
+- **Public quota fix:** production submissions initially failed because the database quota function rejected the `anon:` and `anon-ip:` bucket names used by anonymous intake. Migration `0019_anonymous_intake_quota_buckets.sql` is applied to staging and production. A transaction test on staging accepted both new prefixes and the existing signed-in prefix, then rolled back. The migration does not switch intake on or bypass intake gates.
+- **Production Worker:** latest Cloudflare deployment observed on 8 December is `9b43351a-855f-4caa-9197-c9b42ef866f2`, receiving 100% of traffic. This identifier should be rechecked after each deployment.
+- **Staging:** [staging report form](https://whispers-neon-pilot-staging.whispers-by-arsh.workers.dev/report) and [fixed-scenario Neon test](https://whispers-neon-pilot-staging.whispers-by-arsh.workers.dev/neon-demo). The public test stores one of three fictional scenarios in a separate staging table with 24-hour expiry.
+- **Browser demonstration:** [owner demo](https://owner-demo-whispers-neon-pilot.whispers-by-arsh.workers.dev/report) stores fictional reports in browser memory only.
+- **Repository:** `main` at `dec742603cf4b22c154d83316ab616c5cc35c7d1` during this review. This working branch contains copy, quota-transaction, missing-release-state, migration-runner, and dependency-audit fixes; it still needs a pull request and deployment. Five Dependabot pull requests were open, with checks failing on a low-severity `minimatch` advisory; the fixed `11.0.10` override clears `bun audit` locally.
+- **Backend deployment:** the latest backend deployment recorded in this repository is production #9 and staging #16, both dated 4 December. These deployment IDs were not independently refreshed on 8 December.
 
-Error tracking: Sentry is installed for the backend and the Worker, with email alerts on new errors. Voice and translation are unavailable in Neon mode. Production branch protection is unavailable on the current Neon plan.
+The production homepage, help page, and partner page still need the working-branch copy deployed so they match the public submission flow. Dated sections below are historical snapshots and may be superseded by this current status.
 
-See progress.md, "Corrections — 4 December 2026", for what was wrong earlier.
-
-## Previous live status — 1 December 2026 (superseded)
+## Historical status — 1 December 2026 (superseded)
 
 - Production is at <https://whispers-neon-pilot.whispers-by-arsh.workers.dev>.
   Its public home and partner pages lead to the separate fictional browser demo;

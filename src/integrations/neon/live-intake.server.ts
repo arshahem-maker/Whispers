@@ -53,6 +53,12 @@ export async function liveIntakeReadiness() {
 
       if (!release) {
         logDatabaseError("whispers_release row not found", "liveIntakeReadiness", { severity: "warning" });
+        return {
+          ready: false,
+          enabled: false,
+          partnerDemo: partnerDemoRealIntakeEnabled(),
+          missing: ["release_state_missing"] as string[],
+        };
       }
 
       return {
