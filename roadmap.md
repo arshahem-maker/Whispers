@@ -4,9 +4,9 @@
 
 ## Current state — 9 December 2026
 
-- GitHub `main` is synchronized with `origin/main`; the working tree was clean at the start of this update. The production Cloudflare Worker serves 100% of traffic, production Neon `whispersapi` deployment #16 is active, and the production report lookup returned the saved software-verification report as “Received.”
+- GitHub `main` is synchronized with `origin/main` at `3ac949d7c5a15398b9652676c486096216014660`; the working tree is clean. Cloudflare production Worker `102e7056-cd20-4faa-a270-71ad401c254d` serves 100% of traffic; production Neon `whispersapi` deployment #16 is active, and the saved software-verification report lookup returned “Received.”
 - Production `/report` accepts anonymous reports into Neon for authorized review. Reports are not automatically published, no response is guaranteed, and Whispers is not an emergency service. A separate public staging page stores only predefined fictional test scenarios with 24-hour expiry.
-- `/sitemap.xml` now returns a sitemap of public information pages and is declared in `robots.txt`. The `noindex, nofollow` policy remains in place for the workers.dev site; this change does not opt pages into search results.
+- `/sitemap.xml` returns 200 as XML and is declared in `robots.txt`. The response has `Cache-Control: no-store` and one `X-Robots-Tag: noindex, nofollow`; `/`, `/report`, `/robots.txt`, and `/sitemap.xml` all returned 200 after deploy. Search indexing remains disabled.
 - Voice reporting and interface translation remain unavailable in Neon mode. The two voice API routes return HTTP 503; there is no microphone/recording UI, audio upload, transcription path, or Workers AI binding. See [the provider and voice readiness plan](docs/migration/voice-translation-provider.md).
 - Human testing by an independent person, a custom domain, and search indexing remain future work. The staging synthetic submission was confirmed stored on 9 December and expires automatically.
 
