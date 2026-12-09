@@ -11,6 +11,30 @@ import { CONNECTED_BACKEND, DEMO_ONLY_BUILD, PUBLIC_PRODUCTION_DEMO_ONLY } from 
 import { PUBLIC_DEMO_URL, PUBLIC_NEON_DEMO_URL } from "@/lib/whispers/public-demo";
 import type { Category, Impact, KnowledgeBasis, TimeBucket } from "@/lib/whispers/types";
 
+interface LocalSpeechResult { isFinal: boolean; 0: { transcript: string } }
+interface LocalSpeechEvent { results: ArrayLike<LocalSpeechResult> }
+interface LocalSpeechRecognition {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  processLocally: boolean;
+  onresult: ((event: LocalSpeechEvent) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start(): void;
+  stop(): void;
+  abort(): void;
+}
+interface LocalSpeechConstructor {
+  new(): LocalSpeechRecognition;
+  available?(options: { langs: string[]; processLocally: true }): Promise<string>;
+  install?(options: { langs: string[]; processLocally: true }): Promise<boolean>;
+}
+function localSpeechConstructor(): LocalSpeechConstructor | undefined {
+  const speechWindow = window as Window & { SpeechRecognition?: LocalSpeechConstructor; webkitSpeechRecognition?: LocalSpeechConstructor };
+  return speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
+}
+
 export const Route = createFileRoute("/report/")({
   validateSearch: (s: Record<string, unknown>): { step?: 1 | 2 } => (s["step"] === 2 || s["step"] === "2" ? { step: 2 } : {}),
   head: () => ({
@@ -72,6 +96,55 @@ function StepOne({ onNext }: { onNext: () => void }) {
   const { draft, setDraft } = useWhispers();
   const [errors, setErrors] = useState<{ text?: string; basis?: string }>({});
   const textRef = useRef<HTMLTextAreaElement>(null);
+  const [dictation, setDictation] = useState<"checking" | "available" | "downloadable" | "unsupported" | "recording" | "error">("checking");
+  const [transcript, setTranscript] = useState("");
+  const recognitionRef = useRef<LocalSpeechRecognition | null>(null);
+  const languageRef = useRef("en-US");
+  useEffect(() => {
+    languageRef.current = navigator.language || "en-US";
+    const Speech = localSpeechConstructor();
+    if (!Speech?.available) {
+      queueMicrotask(() => setDictation("unsupported"));
+      return;
+    }
+    Speech.available({ langs: [languageRef.current], processLocally: true }).then((result) => {
+      setDictation(result === "available" ? "available" : result === "downloadable" ? "downloadable" : "unsupported");
+    }).catch(() => setDictation("unsupported"));
+  }, []);
+  useEffect(() => () => recognitionRef.current?.abort(), []);
+  const startDictation = () => {
+    const Speech = localSpeechConstructor();
+    if (!Speech) { setDictation("unsupported"); return; }
+    const recognition = new Speech();
+    recognition.lang = languageRef.current;
+    recognition.continuous = true;
+    recognition.interimResults = false;
+    recognition.processLocally = true;
+    recognition.onresult = (event) => {
+      const additions = Array.from(event.results).filter((result) => result.isFinal).map((result) => result[0].transcript.trim()).filter(Boolean);
+      if (additions.length) setTranscript((current) => [current, ...additions].filter(Boolean).join(" "));
+    };
+    recognition.onerror = () => setDictation("error");
+    recognition.onend = () => { recognitionRef.current = null; setDictation((state) => state === "error" ? state : "available"); };
+    recognitionRef.current = recognition;
+    setDictation("recording");
+    try { recognition.start(); } catch { recognitionRef.current = null; setDictation("error"); }
+  };
+  const installSpeechLanguage = async () => {
+    const Speech = localSpeechConstructor();
+    if (!Speech?.install) { setDictation("unsupported"); return; }
+    setDictation("checking");
+    try {
+      const installed = await Speech.install({ langs: [languageRef.current], processLocally: true });
+      setDictation(installed ? "available" : "unsupported");
+    } catch { setDictation("unsupported"); }
+  };
+  const insertTranscript = () => {
+    const combined = [draft.text.trim(), transcript.trim()].filter(Boolean).join("\n");
+    if (combined.length > 2000) { setErrors({ text: t("s1.errLong") }); return; }
+    setDraft((d) => ({ ...d, text: combined }));
+    setTranscript("");
+  };
   const len = draft.text.trim().length;
   const next = () => {
     const e: typeof errors = {};
@@ -92,6 +165,24 @@ function StepOne({ onNext }: { onNext: () => void }) {
         <textarea id="desc" ref={textRef} rows={6} maxLength={2200} className="field min-h-40 resize-y"
           aria-invalid={!!errors.text} aria-describedby={`desc-help desc-count${errors.text ? " desc-err" : ""}`}
           value={draft.text} onChange={(e) => setDraft((d) => ({ ...d, text: e.target.value }))} />
+        <section className="card p-4 mt-4" aria-label={tr("Local voice dictation")}>
+          <p className="font-semibold">{tr("Dictate on this device")}</p>
+          <p className="hint mt-1">{tr("Speech is processed by your browser on this device. Review the transcript before adding it to your report.")}</p>
+          {dictation === "checking" && <p className="hint mt-2" role="status">{tr("Checking local speech support…")}</p>}
+          {dictation === "available" && <button type="button" className="btn btn-secondary mt-3" onClick={startDictation}>{tr("Start dictation")}</button>}
+          {dictation === "downloadable" && <button type="button" className="btn btn-secondary mt-3" onClick={installSpeechLanguage}>{tr("Download this device’s speech language pack")}</button>}
+          {dictation === "recording" && <button type="button" className="btn btn-secondary mt-3" onClick={() => recognitionRef.current?.stop()}>{tr("Stop dictation")}</button>}
+          {dictation === "unsupported" && <p className="hint mt-2">{tr("Local speech recognition is unavailable for this browser language. You can type your report.")}</p>}
+          {dictation === "error" && <p className="hint mt-2" role="alert">{tr("Dictation stopped. Check microphone permission or type your report.")}</p>}
+          {transcript && <div className="mt-3">
+            <label htmlFor="dictation-transcript" className="label block mb-2">{tr("Review transcript")}</label>
+            <textarea id="dictation-transcript" className="field" rows={4} maxLength={2200} value={transcript} onChange={(event) => setTranscript(event.target.value)} />
+            <div className="flex gap-2 mt-2">
+              <button type="button" className="btn btn-primary" onClick={insertTranscript}>{tr("Add to report")}</button>
+              <button type="button" className="btn btn-secondary" onClick={() => setTranscript("")}>{tr("Discard transcript")}</button>
+            </div>
+          </div>}
+        </section>
         <p id="desc-count" className="hint mt-1 text-right">{t("s1.count", { n: len })}</p>
         {errors.text && <p id="desc-err" role="alert" className="text-destructive text-[0.95rem]">⚠ {errors.text}</p>}
       </div>
