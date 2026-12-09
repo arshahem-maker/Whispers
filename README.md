@@ -12,7 +12,7 @@ Whispers is a deployed humanitarian reporting and review application. It is not 
 - **Sitemap and indexing:** `/sitemap.xml` lists public information pages and is declared in `robots.txt`. It returns 200 with XML, `no-store`, and one `X-Robots-Tag: noindex, nofollow`; site indexing remains disabled.
 - **Voice:** unavailable in Neon mode. Both public voice API routes return `503`; no browser recording, audio upload, transcription path, or Workers AI binding is deployed. See [the voice readiness and provider plan](docs/migration/voice-translation-provider.md).
 - **Browser demonstration:** [owner demo](https://owner-demo-whispers-neon-pilot.whispers-by-arsh.workers.dev/report) stores fictional reports in browser memory only.
-- **Repository:** GitHub `main` is synchronized with `origin/main`. PRs #113–#122 include the intake fixes, build guard, documentation refresh, sitemap, and sitemap-header correction. There are no open PRs or issues.
+- **Repository:** GitHub `main` is synchronized with `origin/main`. The current implementation and deployment-status updates are merged to `main`. There are no open PRs or issues.
 - **Production verification:** the already stored software-verification report was opened again after the latest deployment using its private code. The receipt lookup returned the saved report with status “Received.” No second report was submitted.
 - **Backend deployment:** production Neon Function `whispersapi` was updated to deployment #16 on 8 December; existing environment variables were preserved.
 
