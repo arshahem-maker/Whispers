@@ -15,7 +15,7 @@ Production submissions are stored in Neon and available to authorized reviewers.
 
 The owner demo remains browser-only and uses fictional information. Dedicated staging is a separate Worker. Its `/neon-demo` endpoint stores one of three fixed fictional scenarios in a staging table with a 24-hour expiry. The staging `live_intake` switch was temporarily enabled for diagnosis and restored to `false`; its public write still failed because the staging backend's server-side enable flag is closed. No staging report row was created by that attempt. The November preview hostname is stale and returns 404; use `whispers-neon-pilot-staging.whispers-by-arsh.workers.dev`.
 
-Cloudflare production Worker `7abc13b3-1f81-4dae-a7a8-eaee3c49d2dc` serves 100% of traffic after the 8 December redeploy. Production Neon Function `whispersapi` is at deployment #16. PR #113 merged the copy, missing-release fail-closed, quota transaction rollback, migration, and dependency-audit fixes. PR #114 made the production intake build flag explicit and added a deploy-time check to prevent a closed-mode build. PR #115 clarified the production and staging paths, PR #116 recorded the deployment, and PR #117 consolidated five Dependabot updates while retaining the fixed minimatch version. All five older Dependabot PRs were closed as superseded. GitHub has no open PRs or issues. The form now explains that the adjacent fictional Neon storage test writes only to staging, while production reports go to production Neon for authorized review.
+Before the 9 December sitemap deployment, Cloudflare production Worker `7abc13b3-1f81-4dae-a7a8-eaee3c49d2dc` served 100% of traffic after the 8 December redeploy. See the deployment ledger below for the newer release. Production Neon Function `whispersapi` is at deployment #16. PR #113 merged the copy, missing-release fail-closed, quota transaction rollback, migration, and dependency-audit fixes. PR #114 made the production intake build flag explicit and added a deploy-time check to prevent a closed-mode build. PR #115 clarified the production and staging paths, PR #116 recorded the deployment, and PR #117 consolidated five Dependabot updates while retaining the fixed minimatch version. All five older Dependabot PRs were closed as superseded. GitHub has no open PRs or issues. The form now explains that the adjacent fictional Neon storage test writes only to staging, while production reports go to production Neon for authorized review.
 
 The dated sections below preserve historical evidence. When a historical statement conflicts with this 9 December snapshot, use the snapshot and verify the live environment before acting.
 
@@ -50,7 +50,7 @@ These records were wrong or overstated and have been corrected:
 - **Production migrations 0015 to 0017 were applied on 4 December** through the runner after a dry run; production ledger ends at 0017 and production intake stays closed.
 - **Database tests were run locally in Docker on 4 December:** test-pilot-db.sh, test-neon-db.sh and test-neon-import.sh all pass.
 
-## Deployment ledger (4 December 2026)
+## Historical deployment ledger (4 December 2026; superseded by current snapshot above)
 
 | Component | Environment | Version or deployment | Date | Source commit |
 |---|---|---|---|---|
@@ -64,7 +64,7 @@ These records were wrong or overstated and have been corrected:
 | Migrations | staging | through 0017 | 4 Dec 2026 | 2981557 |
 | Migrations | production | through 0013 | unchanged | n/a |
 
-## 2. Current repository and deployments
+## 2. Historical repository and deployment snapshot (30 November; superseded)
 
 ### 2.1 GitHub state
 
@@ -89,7 +89,7 @@ The `staging/neon` Git branch is a GitHub source branch. It is not the same thin
 
 The production, demo, and staging Workers have different build purposes and configuration. A preview deployment is not a production deployment. A GitHub merge alone does not update Cloudflare; each deployment command is a separate operation. The 30 November work explicitly deployed production, the owner-demo preview, and the staging preview.
 
-## 3. Public and connected reporting boundary
+## 3. Historical public and connected reporting snapshot (30 November; superseded)
 
 | Surface | What visitors can do | Where submissions go | Current boundary |
 | --- | --- | --- | --- |
@@ -107,7 +107,7 @@ The production report route uses `PUBLIC_PRODUCTION_DEMO_ONLY`, which is true fo
 
 No copy change can turn a prototype into a response organization. The public partner page continues to describe Whispers as an early-stage prototype, and help/safety content says it is not an emergency service. I did not replace those accurate statements with an emergency-service claim: that could lead someone to rely on a response that nobody is committed to provide. The Core Humanitarian Standard 2024 calls for safe, appropriate ways to report concerns and for concerns to be addressed or referred; ICRC protection standards emphasize safety, context, and monitoring. Those references support the operational boundary but are not legal determinations.
 
-## 4. 30 November work completed
+## 4. Historical work completed on 30 November (archive)
 
 ### Copy and live deployment
 
@@ -133,7 +133,7 @@ No copy change can turn a prototype into a response organization. The public par
 
 No report was created, updated, opened, or deleted during this work. No Neon database, Neon Auth setting, worker secret, allowlist, public-report switch, photo setting, or legacy Supabase data was modified.
 
-## 5. Product architecture and code map
+## 5. Product architecture and code map (repository snapshot; verify current deploy)
 
 ### Runtime and hosting
 
@@ -211,7 +211,7 @@ The detailed chronological evidence is maintained in [`TESTING-RESULTS.md`](TEST
 
 ## 7. Verification ledger and interpretation
 
-### 30 November checks
+### 30 November checks (historical)
 
 - Local typecheck: passed.
 - Local lint: passed.
@@ -234,15 +234,15 @@ Earlier repository work recorded local TypeScript checks, ESLint, a 40-test Vite
 
 A successful route response proves that a route returned a page at the time checked. It does not prove that Google login succeeds, that a specific account is allowlisted, that an authenticated submission is authorized, that reports are monitored, that alerts work, that backups can be restored, or that anyone will respond. An unauthenticated API `401` is evidence of one access boundary, not a complete security assessment.
 
-## 8. Current feature availability
+## 8. Current feature availability — verified 9 December 2026
 
 | Feature | Public demo | Connected Neon path | Notes |
 | --- | --- | --- | --- |
-| Report form | Yes, fictional only | Mode and authorization dependent | Production public route stops before connected form |
-| Database persistence | No | Neon, for authorized paths | Browser demo uses tab memory only |
-| Reviewer workspace | Simulated roles | Authenticated invited account | Demo roles are fictional; connected roles are server-authorized |
+| Report form | Yes, fictional | Yes | Anonymous production submissions are open and stored in Neon; authorized reviewers can access them |
+| Database persistence | No | Neon | Production reports persist in production Neon; browser demo uses tab memory only |
+| Reviewer workspace | Simulated roles | Authenticated authorized staff | Connected roles are server-authorized; unauthenticated reviewer API returns 401 |
 | Public sharing | Simulated sample states only | Disabled in restricted partner-demo mode | Never treat a demo state as a real approval |
-| Photos | Browser demo capability may show sample/demo behavior | Disabled for restricted partner-demo | Do not send real/private imagery through the public demo |
+| Photos | Fictional/sample only | Separate authorization and upload path | Do not send real/private imagery through the browser demo |
 | Voice | Not an operational connected feature | Disabled/unavailable | Requires reviewed recording, upload, transcription, moderation, and cost controls |
 | Translation | Demo/static interface preparation only | English-only active connected UI | Machine output would require review; report content must not be machine-translated by the app |
 | Realtime | Not required for demo | Resource provisioned; app feature not advertised as live | Provisioning does not prove connected realtime behavior |
@@ -250,7 +250,7 @@ A successful route response proves that a route returned a page at the time chec
 
 Availability can vary by build. Check the deployed version and active configuration rather than relying on this table after a future change.
 
-## 9. Current limitations and follow-up work
+## 9. Deferred work and remaining operational gaps — reviewed 9 December 2026
 
 These are genuine future work items, not claims that a current public emergency service exists.
 
@@ -261,9 +261,9 @@ These are genuine future work items, not claims that a current public emergency 
 3. **Partner organization and staffed response process:** deferred for future operational planning. There is no named organization or team committed to monitor, triage, or answer public reports.
 4. **Independent human review:** deferred because additional reviewers/testers are not currently available. Simulated role workflows are not substitutes for independent review.
 5. **Emergency-service positioning:** deferred and not applied to current site copy. Do not call the current product an emergency service. Such a claim would need to match an actual accountable operator, reliable monitoring/coverage, clearly scoped response commitments, escalation/referral arrangements, and a validated safety process. A copy-only change would mislead people about help they can rely on.
-6. **Anonymous public real-report intake:** requested but not enabled. Public visitors may use only the fictional browser demo. The connected one-account path is not public intake.
+6. **Voice reporting:** unavailable. Both public voice endpoints return 503; no browser capture/upload/transcription flow or Workers AI binding is deployed. The voice migration note lists the implementation work.
 
-### Technical, operational, and service gaps to resolve before any real public intake
+### Technical, operational, and service gaps before broader organization-backed use
 
 - Name the legal and operational service owner, privacy contact, safeguarding lead, incident owner, and people with authority to change intake settings.
 - Define operating hours, accepted content, expected review times, response limits, escalation/referral paths, out-of-hours behavior, and what happens when the system is unavailable. If there is no response coverage, do not collect reports in a way that implies they will be handled.
@@ -273,9 +273,9 @@ These are genuine future work items, not claims that a current public emergency 
 - Independently review server authorization, report-code entropy and recovery, rate limits/abuse handling, retention/deletion and media-cleanup queues, database/object restore, OAuth origins, CSP, and deployment rollback.
 - Test the complete connected public/organization workflows with synthetic data and qualified independent reviewers. Test accessibility, screen readers, language comprehension, low bandwidth, device constraints, abuse cases, and safe exit behavior with appropriate safeguards.
 - Review native-language translations with qualified speakers and the intended communities. The connected production path is English-only today.
-- Keep voice and AI-assisted reporting unavailable until consent, data flow, human review, moderation, hallucination/error limits, and recurring cost caps are defined and tested.
+- Keep voice unavailable until consent, data flow, audio limits, abuse/cost controls, transcript review, and failure handling are implemented and tested.
 - Verify production retention health and restore procedures at the configured database, object store, and provider-log layers. A scheduled job existing is not evidence that an operator is watching failures.
-- Reconcile the Lovable/Supabase legacy project's remaining users, secrets/configuration, historical audit and migration metadata, and other non-report data before considering retirement. Previous deletion of explicitly fictional sample reports does not prove that service contains no other state.
+- The Lovable project and Supabase database were deleted on 2 December 2026; see `docs/migration/lovable-exit.md`.
 - Decide if a public, searchable custom-domain site is appropriate only after the operator, notices, safety copy, public reporting boundary, and discoverability trade-offs are settled.
 
 ### Demonstration improvements that can be done without opening real intake
@@ -298,16 +298,16 @@ These are deferred tasks that do not block deployment but improve production obs
 3. **Review incident runbook** — `docs/runbook-incidents.md` documents P1-P4 response procedures. Recommended reading for operators.
 4. **Write a staging intake walkthrough** from the real code. The earlier guide (INTAKE_TESTING_GUIDE.md) had wrong field names and was deleted.
 
-## 11. Items explicitly not done
+## 11. Current boundaries and work not completed
 
-- No public or anonymous real report intake was enabled.
+- Anonymous public production intake is enabled. A truthful software-verification report was submitted and retrieved as described above; it did not describe a humanitarian incident.
 - The site was not relabeled as an emergency service.
 - No safety disclaimer or “not an emergency response service” text was removed.
 - No organization response process, independent human review, or user testing was represented as complete.
 - No Cloudflare Access policy, custom domain, or search indexing configuration was changed; public staging Preview URLs are acceptable for now by the project owner's direction.
-- No real, sensitive, or user-submitted report was entered or tested.
-- No production/staging Neon data or intake flags were changed.
-- No credentials, OAuth settings, allowlists, roles, or worker secrets were read or changed.
+- No sensitive humanitarian case information or attachments were used in the verification report.
+- This sitemap/documentation task made no Neon data, intake flag, credential, OAuth, allowlist, role, or Worker-secret changes. It added no report rows.
+- No credentials, OAuth settings, allowlists, roles, or Worker secrets were read or changed in this task.
 - No Lovable credits were consumed. This work used the GitHub source and existing Cloudflare deployment access; no plugin or extra skill installation was required.
 
 ## 12. Project history and deeper source records
@@ -322,8 +322,8 @@ Use these files for details omitted from this current-state summary:
 
 Important historical data notes:
 
-- The old Lovable project is unpublished and diverged from GitHub. Repository pushes do not prove which branch Lovable is connected to or update the Lovable editor's preview.
-- Five rows explicitly confirmed as fictional and their three related photo copies were removed from the legacy source and staging copy at the project owner's direction. The database/service remains enabled; no claim is made that every user, setting, audit record, or unrelated object was removed.
+- The old Lovable project and Supabase database were deleted on 2 December 2026, as recorded in `docs/migration/lovable-exit.md`.
+- Five rows explicitly confirmed as fictional and their three related photo copies were removed from the legacy source and staging copy at the project owner's direction. The Lovable project and Supabase database were subsequently deleted on 2 December 2026; see `docs/migration/lovable-exit.md`.
 - Production migrations 0012 and 0013 were previously applied to the production Neon database, and the recorded ledger has 15 migrations. Staging is separately configured. The currently connected reports and storage were not inspected as part of the 30 November copy request.
 - No reports were created by the 30 November text/deployment task. This does not assert that the connected Neon databases have no existing report rows from earlier work.
 
