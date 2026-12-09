@@ -22,9 +22,9 @@ The form labels the staging-only fictional storage test separately from producti
 
 - Production is at <https://whispers-neon-pilot.whispers-by-arsh.workers.dev>.
   Its public home and partner pages lead to the separate fictional browser demo;
-  `/report` states that real public reporting is not open and links to the
-  staging-only synthetic Neon test. Public visitors cannot submit real reports.
-  `/pilot` is the connected account sign-in page.
+  `/report` says public real-report intake is closed and links to the
+  staging-only synthetic Neon test. `/pilot` is the connected account sign-in
+  page. This is the 1 December historical state, not the current behavior.
 - The public demo is at
   <https://owner-demo-whispers-neon-pilot.whispers-by-arsh.workers.dev>.
   It has no Neon binding, keeps synthetic reports in the current browser tab,
@@ -40,22 +40,23 @@ The form labels the staging-only fictional storage test separately from producti
   24 hours. Staging and production are different Workers/configurations. Do not
   use staging as a public real-report channel.
 - Production Worker version is
-  `d8880b3c-d201-4132-af38-a95d892f10ca`; the latest public demo Preview
-  deployment URL is
+  version was `d8880b3c-d201-4132-af38-a95d892f10ca`; the latest public demo
+  Preview deployment URL was
   <https://5d4b1603-whispers-neon-pilot.whispers-by-arsh.workers.dev>; the
   refreshed staging Preview URL is
   <https://aa00182a-whispers-neon-pilot.whispers-by-arsh.workers.dev>.
-- The public synthetic Neon demo is merged to `main` and `staging/neon` through
+- The public synthetic Neon demo was merged to `main` and `staging/neon` through
   PRs #49 and #48 respectively. PRs #54 and #55 add its direct link from
   production `/report`; all passed required checks. A successful synthetic
-  staging submission was verified in Neon after deployment. No production
-  report or database setting was changed.
+  staging submission was verified in Neon after deployment. Production public
+  intake was enabled later; see the current progress record.
 - Public fictional demo intake is open. Public synthetic Neon write testing is
   available on the staging Preview at `/neon-demo`; it is not report intake.
-  Real anonymous/public reporting remains closed. Neither production nor
-  staging is an emergency response service; nobody is committed to dispatch
-  help.
-- This release uses a direct public `workers.dev` URL and is marked `noindex`.
+  Anonymous production reporting is open; submissions are stored in Neon and
+  can be accessed by authorized reviewers. No response is guaranteed, and
+  neither production nor staging is an emergency response service.
+- This release uses a direct public `workers.dev` URL and is marked `noindex`. The
+  sitemap is served for route discovery but does not override the no-index policy.
   Search indexing and a custom domain are not being pursued now. The staging
   Preview is public as explicitly accepted for the current demonstration.
 
@@ -196,6 +197,13 @@ npm run dev
 
 ### Neon setup and staging safeguards
 
+> **Historical operational notes below are superseded as of 9 December 2026.**
+> **Current status (9 December 2026):** production anonymous intake is open;
+> production submissions use Neon; the Lovable project and Supabase database
+> were deleted on 2 December. `progress.md` is the current evidence record.
+> Everything below this notice is retained operational history and may be
+> superseded; verify current environment state before following it.
+
 The Git branch `staging/neon` is not a Neon database branch. The production
 Neon project has only `production`; its `.neon` link and `.env.local` remain
 unchanged. A separate Free-plan `Whispers Staging` project has its own `main`
@@ -204,10 +212,9 @@ Object Storage, Functions, Realtime, and AI Gateway are provisioned. Schema-only
 branch creation was rejected for the production project's legacy database
 role, so staging was isolated in a separate project. A restricted source
 snapshot was copied there for preflight. Its five unrecognized reports and
-three associated photo copies were later deleted from staging. The original
-Lovable Supabase source remains enabled. The staging app later received report
-records; they were not inspected or changed during this cleanup. Do not assume
-those records are the historical import snapshot or synthetic.
+three associated photo copies were later deleted from staging. The Lovable
+project and its Supabase database were deleted on 2 December 2026; see
+`docs/migration/lovable-exit.md`.
 
 Staging credentials are in the ignored `.env.staging.local`; do not replace the
 production `.neon` or `.env.local` link for routine staging work. The staging
@@ -235,19 +242,18 @@ Hosted staff sign-in requires the host's exact trusted origin in Neon Auth.
 The staging branch has a Whispers-owned Google OAuth Web client configured with
 the exact Neon Auth callback (`<Auth base URL>/callback/google`), and one
 authorized test account has signed in successfully. Production uses a separate
-Neon project and still needs its own reviewed OAuth configuration before a
-production deployment. Keep client secrets in Neon Auth provider settings; do
+Neon project with its own OAuth provider configuration. Verify the configured
+callback and trusted origin before changing sign-in settings. Keep client secrets in Neon Auth provider settings; do
 not put them in Git or the browser bundle.
 
 Administrators with all three workspaces can record completed human reviews
 under **Manage staff invitations → Release reviews** on the pilot. The
 record stores the review type, reference, recording administrator and date.
-After the server flag is enabled and the operator, all five review areas, and
-two independent reviewers are recorded, a separate administrator can activate
-full real intake in that panel. The staging partner-demo flag is currently
-enabled for one allowlisted account only. It does not open anonymous public
-intake, public sharing, photos, or follow-up messages and does not provide
-monitoring or response. Production does not enable intake.
+The release-review workflow described here is retained historical context and
+is not the current production intake gate. Anonymous production reporting is
+currently open and writes to production Neon. The separate staging pilot
+remains constrained; it does not imply monitoring or response. Production
+reports are available to authorized reviewers, but no response is guaranteed.
 Invited staff sign in with the matching verified Google account and select
 **Accept staff invitations** on `/pilot`. The reviewer page supports workspace
 scoped reports, private photos, private notes, status changes, and replies.
@@ -255,9 +261,10 @@ Workspace administrators can manage invitations, staff roles, and private
 report retention. Editorial workflows include redacted expert requests,
 assigned assessments, moderator interpretation, and independent publication
 review. Hidden updates expose only a withdrawal record in the public feed.
-Voice is disabled in Neon mode until its transcription and moderation path is
-ported and verified. Keep full real intake disabled until the human release
-reviews and operational response arrangements are in place.
+Voice remains unavailable: both public voice API routes return 503, and there is
+no recording/upload/transcription UI or Workers AI binding. See
+`docs/migration/voice-translation-provider.md` for the implementation checklist.
+Public intake is open; staffed response arrangements remain future work.
 
 The Cloudflare staging pilot delegates staff operations, connected submission,
 and receipt actions and uploads to the `whispersapi` Neon Function. The staging
@@ -293,9 +300,7 @@ the two timestamps to detect a failed attempt and check that scheduled
 successes continue hourly. The table contains no report IDs or text.
 Verify that successful runs are monitored before any broader release.
 
-The five fictional legacy reports and their three private photo copies were
-deleted from both Neon staging and the original Lovable Supabase source at the
-owner's direction. Verification found no reports or objects remaining in that
-source database. Its database remains enabled and may still hold unrelated
-accounts or configuration; do not disable it until the remaining dependencies
-are reconciled. Do not re-import the deleted reports.
+Historical cleanup note: five fictional reports and three photo copies were
+deleted during migration work. The Lovable project and its Supabase database
+were subsequently deleted on 2 December 2026; see
+`docs/migration/lovable-exit.md`. Do not re-import the deleted reports.

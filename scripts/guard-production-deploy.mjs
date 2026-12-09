@@ -5,10 +5,10 @@ import { promisify } from "node:util";
 const execFile = promisify(execFileCallback);
 
 // Refuses to run a production Worker deploy unless the operator explicitly
-// acknowledges the target. The production Worker name is the same name as the
-// legacy public Worker that still serves the fictional demo, so deploying here
-// replaces that live Worker. Do not bypass this guard in scripts or CI.
-const requiredAck = "whispers-neon-pilot:replace-legacy-public-worker";
+// acknowledges the target. The production Worker name identifies the active
+// public production service. This explicit acknowledgement confirms the operator intends to replace its
+// current version. Do not bypass this guard in scripts or CI.
+const requiredAck = "whispers-neon-pilot:replace-current-production-worker";
 
 if (process.env.WHISPERS_PRODUCTION_DEPLOY_ACK !== requiredAck) {
   console.error(
