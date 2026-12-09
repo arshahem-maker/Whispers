@@ -135,7 +135,10 @@ function StepOne({ onNext }: { onNext: () => void }) {
     if (!Speech?.install) { setDictation("unsupported"); return; }
     setDictation("checking");
     try {
-      const installed = await Speech.install({ langs: [languageRef.current], processLocally: true });
+      const installed = await Promise.race([
+        Speech.install({ langs: [languageRef.current], processLocally: true }),
+        new Promise<false>((resolve) => window.setTimeout(() => resolve(false), 20_000)),
+      ]);
       setDictation(installed ? "available" : "unsupported");
     } catch { setDictation("unsupported"); }
   };
@@ -173,7 +176,7 @@ function StepOne({ onNext }: { onNext: () => void }) {
           {dictation === "downloadable" && <button type="button" className="btn btn-secondary mt-3" onClick={installSpeechLanguage}>{tr("Download this device’s speech language pack")}</button>}
           {dictation === "recording" && <button type="button" className="btn btn-secondary mt-3" onClick={() => recognitionRef.current?.stop()}>{tr("Stop dictation")}</button>}
           {dictation === "unsupported" && <p className="hint mt-2">{tr("Local speech recognition is unavailable for this browser language. You can type your report.")}</p>}
-          {dictation === "error" && <p className="hint mt-2" role="alert">{tr("Dictation stopped. Check microphone permission or type your report.")}</p>}
+          {dictation === "error" && <p className="hint mt-2" role="alert">{tr("Local dictation could not start. Check microphone permission or type your report.")}</p>}
           {transcript && <div className="mt-3">
             <label htmlFor="dictation-transcript" className="label block mb-2">{tr("Review transcript")}</label>
             <textarea id="dictation-transcript" className="field" rows={4} maxLength={2200} value={transcript} onChange={(event) => setTranscript(event.target.value)} />
