@@ -35,7 +35,7 @@ const SECTIONS: { title: string; paragraphs: string[]; items?: string[] }[] = [
       "whether you allow a short public summary (you choose this);",
       "a confirmation that you have read this notice;",
       "a private code generated in your browser. Only a one-way SHA-256 hash of the code is stored, never the code itself.",
-      "If you send a report without signing in, no account identity is attached to it. Reports are rate-limited per browser, per network address and per day to prevent abuse. The browser key is random and stored only in your browser. The network address is used only as a one-way hash for this limit and is not stored with the report.",
+      "If you send a report without signing in, no account identity is attached to it. Reports are rate-limited using a random browser key and a hashed network address. The browser key is sent to the service for this limit and is stored in the database quota records. It is not stored with the report. The network address is not stored with the report.",
     ],
   },
   {

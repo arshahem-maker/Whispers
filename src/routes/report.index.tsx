@@ -122,7 +122,7 @@ function StepOne({ onNext }: { onNext: () => void }) {
     recognition.processLocally = true;
     recognition.onresult = (event) => {
       const additions = Array.from(event.results).filter((result) => result.isFinal).map((result) => result[0].transcript.trim()).filter(Boolean);
-      if (additions.length) setTranscript((current) => [current, ...additions].filter(Boolean).join(" "));
+      setTranscript(additions.join(" "));
     };
     recognition.onerror = () => setDictation("error");
     recognition.onend = () => { recognitionRef.current = null; setDictation((state) => state === "error" ? state : "available"); };

@@ -27,7 +27,7 @@ export const Route = createFileRoute("/help")({
 
 const QA: { id?: string; q: string; a: string; more?: string }[] = [
   { id: "use", q: tr("Who receives my report?"), a: DEMO_ONLY_BUILD ? tr("This isolated demonstration does not send reports to anyone. Fictional reports stay in this browser tab and are cleared when the demo is reset or refreshed. No live team receives or monitors them.") : CONNECTED_BACKEND ? tr("Anyone can submit a report without an account. Submissions are stored privately in Neon and can be read by authorized reviewers. Reports are not automatically published. Staff review them when available, but no response is guaranteed and nobody is dispatched.") : tr("This browser demonstration uses fictional information only. Reports stay in this browser tab and are cleared when it is reset or refreshed. It is not continuously monitored, has no response commitment, and is not an emergency service."),
-    more: tr(OPERATOR_RECEIPT_NOTE) },
+    ...(DEMO_ONLY_BUILD || !CONNECTED_BACKEND ? { more: tr(OPERATOR_RECEIPT_NOTE) } : {}) },
   { q: tr("Do I need to give my name?"), a: DEMO_ONLY_BUILD ? tr("No account or name is needed for this browser-only demo. Use fictional information. Your device, network, or hosting service may still keep technical connection records.") : tr("No account or name is required to submit a report. An optional private code lets you check your report later. Your device, network, hosting service, or report details could still identify you or someone else.") },
   { id: "privacy", q: tr("Can this app guarantee anonymity?"), a: DEMO_ONLY_BUILD ? tr("No. This is a browser-only fictional demonstration, not an anonymous reporting channel. Your device, network, or hosting service may keep connection records. Do not enter real or sensitive information.") : tr("No. A report can be sent without an account, but your network connection, device, hosting records, or report details may identify you or someone else. The service uses a temporary hashed address for rate limits. Whispers does not provide guaranteed anonymity."),
     more: DEMO_ONLY_BUILD ? tr("The report text stays in this browser tab and is not sent to the app server. The hosting service and your internet provider may still keep connection records; the demo cannot control those records.") : tr("Connections use HTTPS, which protects content in transit. The service running Whispers can read reports so that people can review them — this is not end-to-end encryption. Internet providers and hosting services may keep their own records, such as connection logs, that this app does not control.") },
@@ -67,7 +67,9 @@ function Help() {
         <p className="hint">{tr(CONNECTED_BACKEND
         ? "Whispers is a reporting application with a live Neon backend. Anyone can send a report without an account. Authorized reviewers can read submissions, but no response is guaranteed. This is not an emergency response service."
           : "Whispers is an early-stage humanitarian reporting and review prototype. The browser demonstration uses fictional information only. This is not an emergency response service.")}</p>
-        <p className="hint mt-2">{tr(OPERATOR_ABOUT_NOTE)}</p>
+        <p className="hint mt-2">{tr(CONNECTED_BACKEND
+          ? "Whispers is operated by the project owner. The privacy notice identifies the data controller and contact details."
+          : OPERATOR_ABOUT_NOTE)}</p>
         <p className="hint mt-2"><Link to="/privacy" className="underline">{tr("Read the full privacy notice")}</Link></p>
         <p className="hint mt-2">{tr(OPERATOR_PURPOSE_LABEL)} {tr(OPERATOR.purpose)}</p>
         <p className="hint mt-2">{tr(OPERATOR_CONTACT_LABEL)} <a className="underline" href={`mailto:${OPERATOR.contact}`}>{OPERATOR.contact}</a></p>
