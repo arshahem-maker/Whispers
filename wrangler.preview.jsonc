@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "whispers-neon-pilot",
+  "name": "whispers-neon-pilot-staging",
   "main": ".output/server/index.mjs",
   "compatibility_date": "2026-11-25",
   "compatibility_flags": ["nodejs_compat"],
