@@ -131,7 +131,7 @@ function PrivacyNotice() {
     <CitizenShell>
       <h1>{tr("Privacy notice")}</h1>
       <p className="hint mt-2">{tr("This notice explains what Whispers keeps, why, for how long, and who can see it. English is the authoritative version.")}</p>
-      <div className="mt-6 grid gap-6">
+      <div className="mt-6 grid min-w-0 gap-6 [overflow-wrap:anywhere]">
         {SECTIONS.map((section) => (
           <section key={section.title}>
             <h2 className="label mb-2">{tr(section.title)}</h2>
