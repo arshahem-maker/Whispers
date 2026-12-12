@@ -246,12 +246,16 @@ function Box({ on }: { on: boolean }) {
 
 // A random per-browser key for the anonymous hourly quota. It is not an identity and is
 // stored only in this browser.
+let memoryQuotaKey: string | undefined;
 function anonymousQuotaKey(): string {
-  const stored = localStorage.getItem("whispers.quotaKey");
+  if (memoryQuotaKey) return memoryQuotaKey;
+  let stored: string | null = null;
+  try { stored = localStorage.getItem("whispers.quotaKey"); } catch { /* Storage can be unavailable. */ }
   if (stored && /^[0-9a-f]{64}$/.test(stored)) return stored;
   const bytes = new Uint8Array(32);
   crypto.getRandomValues(bytes);
   const key = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-  localStorage.setItem("whispers.quotaKey", key);
+  memoryQuotaKey = key;
+  try { localStorage.setItem("whispers.quotaKey", key); } catch { /* Keep the key for this session. */ }
   return key;
 }
