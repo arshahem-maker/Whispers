@@ -107,16 +107,9 @@ function Review() {
         }
         const connectedInput = { ...input, payload: pilotReportSchema.parse(input.payload), fictional: status.mode === "fictional" ? true as const : false as const };
         if (!CONNECTED_BACKEND) throw new Error("Connected submission is unavailable in this browser-only demonstration.");
-        // Signed-in invited testers keep the account path. Everyone else submits anonymously.
-        let signedIn = false;
-        try {
-          const { neonAuthClient } = await import("@/integrations/neon/auth-client");
-          const { data: session } = await (await neonAuthClient()).getSession();
-          signedIn = Boolean(session.session?.access_token);
-        } catch {
-          signedIn = false;
-        }
-        if (signedIn) await submitNeonConnected({ data: connectedInput });
+        // The restricted partner demonstration requires the allowlisted account.
+        // Public reporting remains anonymous even when the visitor is signed in.
+        if (status.partnerDemo) await submitNeonConnected({ data: connectedInput });
         else await submitAnonymous({ data: { ...connectedInput, quotaKey: anonymousQuotaKey() } });
       }
       else await store.submitReport(input);
